@@ -327,7 +327,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
   <div class="card" style="margin-top:14px">
     <div class="tag">SEGUIMIENTO</div>
     <ul>
-      <li><b>Paso 1:</b> tomamos <b>(B, C)</b> → agregamos B y C, y borramos las 5 aristas que los tocan.</li>
+      <li><b>Paso 1:</b> procesamos primero <b>(B, C)</b> → agregamos B y C, y eliminamos las 6 aristas incidentes a B o C.</li>
       <li><b>Paso 2:</b> solo queda <b>(E, F)</b> → agregamos E y F.</li>
       <li><b>Resultado 2-aprox:</b> &#123;B, C, E, F&#125; (<b>4 nodos</b>).</li>
       <li><b>Óptimo real:</b> &#123;B, C, E&#125; (<b>3 nodos</b>) → razón <b>4/3 = 1.33 ≤ 2</b>.</li>
@@ -728,7 +728,7 @@ document.addEventListener('click', e => {{
 show(0);
 
 // Demo interactiva 1: Vertex Cover
-const E = ['e-ab','e-ac','e-bc','e-bd','e-be','e-cd','e-ef'];
+const E = ['e-bc','e-ab','e-ac','e-bd','e-be','e-cd','e-ef'];
 const N = ['a','b','c','d','e','f'];
 const dim = 'rgba(255,255,255,.12)', norm = 'rgba(255,255,255,.42)';
 function setE(ids, c, w) {{
@@ -739,7 +739,7 @@ function setN(ids, c) {{
 }}
 const vcText = [
   'Grafo original: 6 nodos, 7 aristas',
-  'Paso 1: elegimos (B, C) → C = {{B, C}} y borramos 5 aristas que los tocan',
+  'Paso 1: procesamos primero (B, C) → C = {{B, C}} y eliminamos las 6 aristas incidentes a B o C',
   'Paso 2: solo queda (E, F) → C = {{B, C, E, F}} y ya no quedan aristas',
   '2-Aproximación: |C| = 4 nodos (razón 4/3 = 1.33 ≤ 2)',
   'Óptimo exacto: C* = {{B, C, E}} (3 nodos cubren las 7 aristas)'
