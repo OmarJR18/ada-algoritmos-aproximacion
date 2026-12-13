@@ -82,7 +82,7 @@ html,body{{
   transform-origin:center center;box-shadow:0 24px 80px rgba(0,0,0,.6)
 }}
 .slide{{
-  position:absolute;inset:0;padding:28px 50px 24px;
+  position:absolute;inset:0;padding:22px 46px 18px;
   display:flex;flex-direction:column;
   opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transform:translateX(20px);
   transition:opacity .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),visibility 0s linear .38s
@@ -112,59 +112,59 @@ html,body{{
 
 .top{{
   display:flex;justify-content:space-between;align-items:center;
-  font-family:var(--font-mono);font-size:14px;font-weight:500;
+  font-family:var(--font-mono);font-size:13.5px;font-weight:500;
   letter-spacing:.07em;text-transform:uppercase;
-  border-bottom:1.5px solid rgba(255,255,255,.26);padding-bottom:10px;opacity:.9;flex-shrink:0
+  border-bottom:1.5px solid rgba(255,255,255,.26);padding-bottom:8px;opacity:.9;flex-shrink:0
 }}
 .cream .top{{border-bottom-color:rgba(15,23,42,.18)}}
-.bot{{border-bottom:0;border-top:1.5px solid rgba(255,255,255,.26);padding:10px 0 0;margin-top:12px}}
+.bot{{border-bottom:0;border-top:1.5px solid rgba(255,255,255,.26);padding:8px 0 0;margin-top:10px}}
 .cream .bot{{border-top-color:rgba(15,23,42,.18)}}
 
 .body{{
   flex:1;display:flex;flex-direction:column;justify-content:flex-start;
-  min-height:0;gap:18px;padding:16px 0 2px
+  min-height:0;gap:14px;padding:12px 0 0
 }}
 
-h1,h2{{font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1.02}}
-h2{{font-size:54px;flex-shrink:0}}
+h1,h2{{font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1}}
+h2{{font-size:48px;flex-shrink:0}}
 .acc{{color:var(--accent)}}.blue .acc{{color:var(--accent-soft)}}
-.lead{{font-size:23px;line-height:1.45;opacity:.95;max-width:none}}
-.small{{font-size:17.5px;line-height:1.46;opacity:.92}}
+.lead{{font-size:21px;line-height:1.42;opacity:.95;max-width:none}}
+.small{{font-size:16.5px;line-height:1.44;opacity:.92}}
 
 /* Grillas proporcionales en lienzo fijo 1440×810 */
-.g2{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;flex:1;min-height:0;align-items:stretch}}
-.g2c{{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px;flex:1;min-height:0;align-items:stretch}}
-.g2w{{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px;flex:1;min-height:0;align-items:stretch}}
-.g3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;flex:1;min-height:0;align-items:stretch}}
-.col-stack{{display:flex;flex-direction:column;gap:16px;min-height:0}}
+.g2{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;flex:1;min-height:0;align-items:stretch}}
+.g2c{{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;flex:1;min-height:0;align-items:stretch}}
+.g2w{{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:24px;flex:1;min-height:0;align-items:stretch}}
+.g3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;flex:1;min-height:0;align-items:stretch}}
+.col-stack{{display:flex;flex-direction:column;gap:14px;min-height:0}}
 .col-stack .card{{flex:1}}
-.map-stack .card{{padding:18px 24px;justify-content:center;gap:8px}}
-.map-stack .card p{{font-size:18.5px;line-height:1.44}}
-.glossary{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;margin-top:6px}}
+.map-stack .card{{padding:16px 22px;justify-content:center;gap:6px}}
+.map-stack .card p{{font-size:17.5px;line-height:1.4}}
+.glossary{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:4px}}
 .g-item{{
   background:rgba(255,255,255,.07);border-left:3px solid #93C5FD;
-  padding:8px 11px;border-radius:0 7px 7px 0;
-  font-size:16px;line-height:1.36
+  padding:7px 10px;border-radius:0 7px 7px 0;
+  font-size:15.5px;line-height:1.34
 }}
 .g-item.wide{{grid-column:1 / -1;border-left-color:var(--accent-soft);background:rgba(255,120,51,.11)}}
 
 .card{{
-  border-radius:var(--radius);padding:26px 32px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  min-height:0;transition:transform .28s ease,box-shadow .28s ease
+  border-radius:var(--radius);padding:22px 26px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  min-height:0;overflow:hidden;transition:transform .28s ease,box-shadow .28s ease
 }}
-.card-main{{display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}}
+.card-main{{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;justify-content:center}}
 .callout{{
-  margin-top:8px;padding:14px 18px;
+  margin-top:4px;padding:12px 15px;
   border-radius:9px;border-left:3.5px solid var(--accent);
-  font-size:18px;line-height:1.46
+  font-size:17px;line-height:1.42
 }}
 .blue .callout{{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}}
 .cream .callout{{background:rgba(10,54,157,.06);border-left-color:var(--cobalt);color:var(--ink)}}
 .darkcard .callout{{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}}
 .card-foot{{
-  padding-top:14px;border-top:1px solid rgba(15,23,42,.12);
-  font-size:19px;flex-shrink:0
+  padding-top:10px;border-top:1px solid rgba(15,23,42,.12);
+  font-size:17.5px;flex-shrink:0
 }}
 .blue .card-foot,.darkcard .card-foot{{border-top-color:rgba(255,255,255,.16)}}
 
@@ -184,12 +184,20 @@ h2{{font-size:54px;flex-shrink:0}}
 .slide.active .card:hover{{transform:translateY(-2px)}}
 
 .card-head{{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}}
-.step-num{{font-family:var(--font-display);font-weight:700;font-size:22px;opacity:.24;line-height:1}}
+.step-num{{font-family:var(--font-display);font-weight:700;font-size:20px;opacity:.24;line-height:1}}
 .darkcard .step-num{{color:#fff;opacity:.35}}
 
-.card h3{{font-family:var(--font-display);font-size:29px;font-weight:700;letter-spacing:-.02em;line-height:1.18}}
-.card p,.card li{{font-size:21.5px;line-height:1.48}}
-.card ul{{padding-left:22px;display:flex;flex-direction:column;gap:11px}}
+.card h3{{font-family:var(--font-display);font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.15}}
+.card p,.card li{{font-size:20px;line-height:1.45}}
+.card ul{{padding-left:22px;display:flex;flex-direction:column;gap:9px}}
+
+/* Ajuste proporcional para tarjetas de 3 columnas (demostraciones y conclusiones) */
+.g3 .card{{padding:18px 22px;gap:8px}}
+.g3 .card-main{{gap:10px}}
+.g3 .card h3{{font-size:24px}}
+.g3 .card p{{font-size:18px;line-height:1.42}}
+.g3 .callout{{padding:10px 13px;font-size:15.5px;line-height:1.38}}
+.g3 .card-foot{{padding-top:9px;font-size:16.5px}}
 .step-list{{list-style:none;padding-left:0!important;gap:10px!important}}
 .step-list li{{
   padding:8px 12px;border-radius:8px;border-left:3px solid transparent;
@@ -210,14 +218,14 @@ h2{{font-size:54px;flex-shrink:0}}
 
 /* Ecuaciones estilo LaTeX (KaTeX + respaldo MathML) */
 .formula{{
-  font-family:var(--font-math);font-size:38px;
-  padding:18px 28px;border-radius:var(--radius);
+  font-family:var(--font-math);font-size:30px;
+  padding:11px 24px;border-radius:var(--radius);
   text-align:center;flex-shrink:0;width:100%;
-  display:flex;align-items:center;justify-content:center;line-height:1.25
+  display:flex;align-items:center;justify-content:center;line-height:1.2
 }}
 .blue .formula{{background:rgba(5,24,74,.76);border:2px solid rgba(255,255,255,.36)}}
 .cream .formula{{background:#fff;border:2px solid var(--ink);box-shadow:0 8px 22px rgba(15,23,42,.07)}}
-.card .formula{{font-size:30px;padding:14px 18px}}
+.card .formula{{font-size:27px;padding:12px 16px}}
 .tex-inline{{font-family:var(--font-math);font-size:1.08em;vertical-align:baseline}}
 .tex-display .katex{{font-size:1em}}
 .tex-accent{{color:var(--accent-soft)}}
