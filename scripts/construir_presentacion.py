@@ -72,11 +72,17 @@ def construir_html(datos: Dict[str, Any]) -> str:
   --radius:12px;
 }}
 *{{box-sizing:border-box;margin:0;padding:0}}
-body{{font-family:var(--font-sans);background:#050B1C;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}}
-.deck{{width:100vw;height:100vh;position:relative}}
+html,body{{
+  width:100vw;height:100vh;overflow:hidden;background:#050B1C;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-sans);user-select:none;-webkit-font-smoothing:antialiased
+}}
+.deck{{
+  width:1440px;height:810px;position:relative;overflow:hidden;flex-shrink:0;
+  transform-origin:center center;box-shadow:0 24px 80px rgba(0,0,0,.6)
+}}
 .slide{{
-  position:absolute;inset:0;
-  padding:clamp(18px,2.4vh,28px) clamp(28px,3.6vw,54px) clamp(16px,2vh,22px);
+  position:absolute;inset:0;padding:28px 50px 24px;
   display:flex;flex-direction:column;
   opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transform:translateX(20px);
   transition:opacity .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),visibility 0s linear .38s
@@ -106,7 +112,7 @@ body{{font-family:var(--font-sans);background:#050B1C;overflow:hidden;user-selec
 
 .top{{
   display:flex;justify-content:space-between;align-items:center;
-  font-family:var(--font-mono);font-size:clamp(12px,1.02vw,14.5px);font-weight:500;
+  font-family:var(--font-mono);font-size:14px;font-weight:500;
   letter-spacing:.07em;text-transform:uppercase;
   border-bottom:1.5px solid rgba(255,255,255,.26);padding-bottom:10px;opacity:.9;flex-shrink:0
 }}
@@ -116,53 +122,49 @@ body{{font-family:var(--font-sans);background:#050B1C;overflow:hidden;user-selec
 
 .body{{
   flex:1;display:flex;flex-direction:column;justify-content:flex-start;
-  min-height:0;gap:clamp(14px,1.9vh,22px);padding:clamp(10px,1.6vh,18px) 0 2px
+  min-height:0;gap:18px;padding:16px 0 2px
 }}
 
 h1,h2{{font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1.02}}
-h2{{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}}
+h2{{font-size:54px;flex-shrink:0}}
 .acc{{color:var(--accent)}}.blue .acc{{color:var(--accent-soft)}}
-.lead{{font-size:clamp(18px,1.8vw,25px);line-height:1.45;opacity:.95;max-width:none}}
-.small{{font-size:clamp(14.5px,1.3vw,18.5px);line-height:1.46;opacity:.92}}
+.lead{{font-size:23px;line-height:1.45;opacity:.95;max-width:none}}
+.small{{font-size:17.5px;line-height:1.46;opacity:.92}}
 
-/* Grillas expandidas a toda la diapositiva */
-.g2{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}}
-.g2c{{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}}
-.g2w{{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}}
-.g3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.9vw,26px);flex:1;min-height:0;align-items:stretch}}
-.col-stack{{display:flex;flex-direction:column;gap:clamp(12px,1.6vh,18px);min-height:0}}
+/* Grillas proporcionales en lienzo fijo 1440×810 */
+.g2{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;flex:1;min-height:0;align-items:stretch}}
+.g2c{{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px;flex:1;min-height:0;align-items:stretch}}
+.g2w{{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px;flex:1;min-height:0;align-items:stretch}}
+.g3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;flex:1;min-height:0;align-items:stretch}}
+.col-stack{{display:flex;flex-direction:column;gap:16px;min-height:0}}
 .col-stack .card{{flex:1}}
-.map-stack .card{{padding:clamp(14px,1.6vh,20px) clamp(18px,2vw,24px);justify-content:center;gap:6px}}
-.map-stack .card p{{font-size:clamp(15px,1.35vw,19.5px);line-height:1.42}}
-.glossary{{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;
-  margin-top:4px
-}}
+.map-stack .card{{padding:18px 24px;justify-content:center;gap:8px}}
+.map-stack .card p{{font-size:18.5px;line-height:1.44}}
+.glossary{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;margin-top:6px}}
 .g-item{{
   background:rgba(255,255,255,.07);border-left:3px solid #93C5FD;
-  padding:7px 10px;border-radius:0 7px 7px 0;
-  font-size:clamp(13.5px,1.18vw,17px);line-height:1.35
+  padding:8px 11px;border-radius:0 7px 7px 0;
+  font-size:16px;line-height:1.36
 }}
 .g-item.wide{{grid-column:1 / -1;border-left-color:var(--accent-soft);background:rgba(255,120,51,.11)}}
 
 .card{{
-  border-radius:var(--radius);
-  padding:clamp(20px,2.3vw,30px) clamp(22px,2.5vw,34px);
-  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.4vh,16px);
+  border-radius:var(--radius);padding:26px 32px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   min-height:0;transition:transform .28s ease,box-shadow .28s ease
 }}
-.card-main{{display:flex;flex-direction:column;gap:clamp(10px,1.4vh,16px);flex:1;justify-content:flex-start;padding-top:4px}}
+.card-main{{display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}}
 .callout{{
-  margin-top:auto;padding:clamp(10px,1.4vh,15px) clamp(14px,1.6vw,18px);
+  margin-top:8px;padding:14px 18px;
   border-radius:9px;border-left:3.5px solid var(--accent);
-  font-size:clamp(15px,1.38vw,19.5px);line-height:1.45
+  font-size:18px;line-height:1.46
 }}
 .blue .callout{{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}}
 .cream .callout{{background:rgba(10,54,157,.06);border-left-color:var(--cobalt);color:var(--ink)}}
 .darkcard .callout{{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}}
 .card-foot{{
-  padding-top:clamp(10px,1.3vh,14px);border-top:1px solid rgba(15,23,42,.12);
-  font-size:clamp(15.5px,1.42vw,20.5px);flex-shrink:0
+  padding-top:14px;border-top:1px solid rgba(15,23,42,.12);
+  font-size:19px;flex-shrink:0
 }}
 .blue .card-foot,.darkcard .card-foot{{border-top-color:rgba(255,255,255,.16)}}
 
@@ -182,16 +184,13 @@ h2{{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}}
 .slide.active .card:hover{{transform:translateY(-2px)}}
 
 .card-head{{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}}
-.step-num{{
-  font-family:var(--font-display);font-weight:700;font-size:clamp(18px,1.7vw,24px);
-  opacity:.24;line-height:1
-}}
+.step-num{{font-family:var(--font-display);font-weight:700;font-size:22px;opacity:.24;line-height:1}}
 .darkcard .step-num{{color:#fff;opacity:.35}}
 
-.card h3{{font-family:var(--font-display);font-size:clamp(22px,2.2vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.18}}
-.card p,.card li{{font-size:clamp(17px,1.62vw,23.5px);line-height:1.5}}
-.card ul{{padding-left:22px;display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px)}}
-.step-list{{list-style:none;padding-left:0!important;gap:clamp(8px,1.1vh,12px)!important}}
+.card h3{{font-family:var(--font-display);font-size:29px;font-weight:700;letter-spacing:-.02em;line-height:1.18}}
+.card p,.card li{{font-size:21.5px;line-height:1.48}}
+.card ul{{padding-left:22px;display:flex;flex-direction:column;gap:11px}}
+.step-list{{list-style:none;padding-left:0!important;gap:10px!important}}
 .step-list li{{
   padding:8px 12px;border-radius:8px;border-left:3px solid transparent;
   transition:background .2s,border-color .2s,opacity .2s
@@ -199,14 +198,11 @@ h2{{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}}
 .step-list li.active-step{{background:rgba(255,120,51,.18);border-left-color:var(--accent-soft)}}
 .step-list li.opt-step{{background:rgba(94,234,212,.15);border-left-color:#5EEAD4}}
 
-.tag{{
-  font-family:var(--font-mono);font-size:clamp(12px,1vw,14px);font-weight:700;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--accent)
-}}
+.tag{{font-family:var(--font-mono);font-size:13.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}}
 .blue .tag{{color:#93C5FD}}
 .pill{{
   display:inline-block;border:1.5px solid currentColor;border-radius:6px;
-  padding:3px 11px;font-family:var(--font-mono);font-size:clamp(11px,.95vw,13.5px);
+  padding:3px 11px;font-family:var(--font-mono);font-size:13px;
   font-weight:700;letter-spacing:.06em;text-transform:uppercase
 }}
 .pill.hot{{background:var(--accent);border-color:var(--accent);color:#fff}}
@@ -214,14 +210,14 @@ h2{{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}}
 
 /* Ecuaciones estilo LaTeX (KaTeX + respaldo MathML) */
 .formula{{
-  font-family:var(--font-math);font-size:clamp(24px,2.85vw,42px);
-  padding:clamp(14px,2vh,22px) 28px;border-radius:var(--radius);
+  font-family:var(--font-math);font-size:38px;
+  padding:18px 28px;border-radius:var(--radius);
   text-align:center;flex-shrink:0;width:100%;
   display:flex;align-items:center;justify-content:center;line-height:1.25
 }}
 .blue .formula{{background:rgba(5,24,74,.76);border:2px solid rgba(255,255,255,.36)}}
 .cream .formula{{background:#fff;border:2px solid var(--ink);box-shadow:0 8px 22px rgba(15,23,42,.07)}}
-.card .formula{{font-size:clamp(21px,2.3vw,34px);padding:clamp(12px,1.6vh,18px) 18px}}
+.card .formula{{font-size:30px;padding:14px 18px}}
 .tex-inline{{font-family:var(--font-math);font-size:1.08em;vertical-align:baseline}}
 .tex-display .katex{{font-size:1em}}
 .tex-accent{{color:var(--accent-soft)}}
@@ -229,22 +225,22 @@ h2{{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}}
 .katex-display{{margin:0!important}}
 math{{font-family:var(--font-math)}}
 
-pre{{font-family:var(--font-mono);font-size:clamp(14.5px,1.34vw,19.5px);line-height:1.55;white-space:pre-wrap}}
+pre{{font-family:var(--font-mono);font-size:18.5px;line-height:1.52;white-space:pre-wrap}}
 code{{font-family:var(--font-mono);font-size:.92em}}
 
 /* Caja de código con seguimiento paso a paso */
 .codebox{{
   background:#0B1226;color:#E2E8F0;border-radius:var(--radius);
   border:1.5px solid rgba(255,255,255,.26);
-  padding:clamp(16px,2vw,24px) clamp(18px,2.2vw,26px);
-  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.3vh,14px);
+  padding:22px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   min-height:0;box-shadow:0 14px 34px rgba(2,6,23,.28)
 }}
 .cream .codebox{{border-color:#0F172A}}
 .codebox .tag{{color:#5EEAD4}}
 .code-head{{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}}
 .code-lines{{
-  font-family:var(--font-mono);font-size:clamp(13.5px,1.25vw,18.5px);line-height:1.5;
+  font-family:var(--font-mono);font-size:17px;line-height:1.52;
   display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;overflow:hidden
 }}
 .cl{{
@@ -260,32 +256,29 @@ code{{font-family:var(--font-mono);font-size:.92em}}
 
 .trace-bar{{
   background:rgba(15,23,42,.92);border:1px solid rgba(94,234,212,.32);border-radius:9px;
-  padding:clamp(10px,1.3vh,14px) 14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0
+  padding:13px 15px;display:flex;flex-direction:column;gap:8px;flex-shrink:0
 }}
 .trace-top{{display:flex;justify-content:space-between;align-items:center;gap:10px}}
 .trace-badge{{
-  font-family:var(--font-mono);font-size:clamp(11px,.95vw,13px);font-weight:700;
+  font-family:var(--font-mono);font-size:12.5px;font-weight:700;
   color:#5EEAD4;text-transform:uppercase;letter-spacing:.06em
 }}
 .trace-nav{{display:flex;gap:6px;align-items:center}}
 .tbtn{{
   background:rgba(255,255,255,.08);color:#F8FAFC;border:1px solid rgba(255,255,255,.32);
-  border-radius:6px;padding:4px 10px;font-family:var(--font-mono);
-  font-size:clamp(11px,.95vw,13px);font-weight:700;cursor:pointer;transition:background .15s,border-color .15s
+  border-radius:6px;padding:4px 11px;font-family:var(--font-mono);
+  font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s
 }}
 .tbtn:hover{{background:var(--accent);border-color:var(--accent)}}
-.trace-msg{{
-  font-family:var(--font-sans);font-size:clamp(13.5px,1.18vw,17px);
-  line-height:1.38;color:#F1F5F9
-}}
+.trace-msg{{font-family:var(--font-sans);font-size:16px;line-height:1.38;color:#F1F5F9}}
 .trace-vars{{
-  font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);
-  color:#FDE68A;background:rgba(255,255,255,.05);padding:5px 9px;border-radius:6px;
+  font-family:var(--font-mono);font-size:14.5px;
+  color:#FDE68A;background:rgba(255,255,255,.05);padding:6px 10px;border-radius:6px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }}
 
 .stage{{
-  border-radius:var(--radius);padding:clamp(14px,1.8vh,22px) clamp(16px,2vw,24px);
+  border-radius:var(--radius);padding:18px 22px;
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;
   min-height:0;height:100%;gap:10px
 }}
@@ -296,74 +289,69 @@ code{{font-family:var(--font-mono);font-size:.92em}}
 .chartstage{{
   flex:1;min-height:0;width:100%;
   border-radius:var(--radius);border:1.5px solid rgba(15,23,42,.18);background:#fff;
-  padding:clamp(10px,1.4vh,16px) clamp(12px,1.6vw,20px);
-  display:flex;align-items:center;justify-content:center;
+  padding:14px 18px;display:flex;align-items:center;justify-content:center;
   box-shadow:0 10px 28px rgba(15,23,42,.06)
 }}
 .chartstage svg{{width:100%;height:100%;max-height:100%;display:block}}
 
-.lbl{{
-  font-family:var(--font-mono);font-size:clamp(13px,1.15vw,16.5px);
-  letter-spacing:.03em;opacity:.95;text-align:center;font-weight:700;flex-shrink:0
-}}
+.lbl{{font-family:var(--font-mono);font-size:15.5px;letter-spacing:.03em;opacity:.95;text-align:center;font-weight:700;flex-shrink:0}}
 .ctrls{{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;flex-shrink:0}}
 .btn{{
   background:rgba(255,255,255,.06);color:inherit;
   border:1.5px solid rgba(255,255,255,.45);border-radius:8px;
-  padding:8px 15px;font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);
+  padding:8px 15px;font-family:var(--font-mono);font-size:14px;
   font-weight:700;text-transform:uppercase;cursor:pointer;transition:background .18s,border-color .18s,transform .15s
 }}
 .btn:hover,.btn.on{{background:var(--accent);border-color:var(--accent);color:#fff}}
 .btn:active{{transform:scale(.97)}}
 
-table{{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:clamp(14.5px,1.35vw,20px)}}
-th,td{{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;text-align:center}}
-.blue th{{background:rgba(255,255,255,.12);font-weight:700;font-family:var(--font-display);font-size:clamp(15.5px,1.45vw,21px)}}
+table{{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:18.5px}}
+th,td{{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center}}
+.blue th{{background:rgba(255,255,255,.12);font-weight:700;font-family:var(--font-display);font-size:20px}}
 .cream th,.cream td{{border-color:rgba(15,23,42,.18)}}
 .cream th{{background:rgba(10,54,157,.09);font-weight:700}}
 
-.conclusions .table-wrap{{padding:clamp(14px,1.8vh,22px) clamp(18px,2vw,26px);flex:1.05;justify-content:center}}
+.conclusions .table-wrap{{padding:18px 24px;flex:1.05;justify-content:center}}
 .conclusions .g3{{flex:.95}}
-.conclusions .g3 .card{{padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,28px);justify-content:flex-start;gap:clamp(8px,1.1vh,14px)}}
-.conclusions .g3 .card .card-main{{justify-content:center;gap:6px}}
-.conclusions .g3 .card h3{{font-size:clamp(19px,1.8vw,25px)}}
-.conclusions .g3 .card p{{font-size:clamp(15.5px,1.42vw,20.5px);line-height:1.45}}
+.conclusions .g3 .card{{padding:22px 26px;justify-content:flex-start;gap:10px}}
+.conclusions .g3 .card .card-main{{justify-content:center;gap:8px}}
+.conclusions .g3 .card h3{{font-size:24px}}
+.conclusions .g3 .card p{{font-size:19px;line-height:1.45}}
 
-.kpi-strip{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);flex-shrink:0}}
+.kpi-strip{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex-shrink:0}}
 .kbox{{
   border-radius:var(--radius);border:1.5px solid rgba(15,23,42,.16);
-  padding:clamp(11px,1.5vh,18px) clamp(16px,1.8vw,24px);
-  background:rgba(255,255,255,.94);
+  padding:14px 22px;background:rgba(255,255,255,.94);
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;
   box-shadow:0 6px 18px rgba(15,23,42,.05)
 }}
-.kbox .knum{{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:clamp(26px,2.8vw,40px);line-height:1;color:var(--accent);white-space:nowrap}}
-.kbox .ktxt{{font-family:var(--font-sans);font-size:clamp(13px,1.15vw,17px);font-weight:600;color:var(--muted);text-align:right;line-height:1.25}}
+.kbox .knum{{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:36px;line-height:1;color:var(--accent);white-space:nowrap}}
+.kbox .ktxt{{font-family:var(--font-sans);font-size:15.5px;font-weight:600;color:var(--muted);text-align:right;line-height:1.25}}
 
 /* Portada y Separadores */
 .hero{{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}}
 .giant{{
   font-family:var(--font-title);font-weight:400;
-  font-size:clamp(64px,10.5vw,160px);line-height:.9;letter-spacing:.015em;
+  font-size:146px;line-height:.9;letter-spacing:.015em;
   text-transform:uppercase;white-space:nowrap;z-index:2;text-align:center;
-  margin-bottom:7vh;text-shadow:0 12px 36px rgba(4,18,58,.42)
+  margin-bottom:62px;text-shadow:0 12px 36px rgba(4,18,58,.42)
 }}
 .cream .giant{{text-shadow:0 10px 28px rgba(15,23,42,.1)}}
-.giant.sec-title{{font-size:clamp(70px,12.2vw,184px)}}
+.giant.sec-title{{font-size:168px}}
 .giant-left,.giant-right{{display:block;white-space:nowrap}}
-.giant-left{{transform:translateX(-4.5vw)}}
-.giant-right{{transform:translateX(4.5vw)}}
+.giant-left{{transform:translateX(-64px)}}
+.giant-right{{transform:translateX(64px)}}
 .sculpt{{
-  position:absolute;width:48vh;height:48vh;max-width:450px;max-height:450px;
-  margin-bottom:7vh;z-index:1;opacity:.85;pointer-events:none;
+  position:absolute;width:390px;height:390px;
+  margin-bottom:62px;z-index:1;opacity:.85;pointer-events:none;
   filter:drop-shadow(0 28px 40px rgba(0,0,0,.38))
 }}
 .cream .sculpt{{filter:drop-shadow(0 20px 28px rgba(15,23,42,.18))}}
 .slide.active .sculpt{{animation:float 6s .35s ease-in-out infinite}}
 @keyframes float{{0%,100%{{transform:translateY(0) rotateZ(-1.5deg)}}50%{{transform:translateY(-9px) rotateZ(1.5deg)}}}}
 .caption{{
-  position:absolute;bottom:14px;left:0;max-width:min(640px,58vw);
-  font-size:clamp(16px,1.48vw,21.5px);line-height:1.48;z-index:10;
+  position:absolute;bottom:14px;left:0;max-width:690px;
+  font-size:20px;line-height:1.48;z-index:10;
   background:rgba(6,32,94,.86);backdrop-filter:blur(8px);
   padding:18px 24px;border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0
 }}
@@ -372,12 +360,12 @@ th,td{{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px
   border:1.5px solid rgba(15,23,42,.16);border-left:4px solid var(--accent);
   box-shadow:0 10px 26px rgba(15,23,42,.08)
 }}
-.kpi{{position:absolute;bottom:14px;right:0;text-align:right;z-index:10;display:flex;gap:30px}}
-.kpi .num{{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:clamp(42px,5vw,66px);line-height:1}}
+.kpi{{position:absolute;bottom:14px;right:0;text-align:right;z-index:10;display:flex;gap:32px}}
+.kpi .num{{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:62px;line-height:1}}
 .cream .kpi .num{{color:var(--cobalt)}}
-.kl{{font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:6px}}
+.kl{{font-family:var(--font-mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:6px}}
 
-.bar{{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .3s;z-index:60}}
+.bar{{position:absolute;left:0;bottom:0;height:5px;background:var(--accent);transition:width .3s;z-index:60}}
 .navhint{{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}}
 .notes-drawer{{
   position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(940px,92vw);
@@ -1117,8 +1105,8 @@ th,td{{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px
 <div class="top bot"><span>¡Gracias! · Preguntas (3 min)</span><span class="counter navhint"></span></div>
 </section>
 
-</div>
 <div class="bar" id="bar"></div>
+</div>
 
 <div class="notes-drawer" id="notesDrawer">
   <div class="notes-head"><span id="notesMeta"></span><span>Presiona N para ocultar</span></div>
@@ -1134,6 +1122,16 @@ th,td{{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px
 </div>
 
 <script>
+// ---- Escalado proporcional 16:9 (1440×810) para cualquier monitor o proyector ----
+const deckEl = document.getElementById('deck');
+function fitDeck() {{
+  const s = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+  deckEl.style.transform = `scale(${{s}})`;
+}}
+fitDeck();
+window.addEventListener('resize', fitDeck);
+document.addEventListener('fullscreenchange', fitDeck);
+
 // ---- Renderizado LaTeX con KaTeX (si hay red; si no, queda el MathML nativo) ----
 function renderMath() {{
   if (!window.katex) return;
