@@ -4,119 +4,320 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Algoritmos de Aproximación: Vertex Cover y TSP Métrico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <style>
 :root{
-  --cobalt:#0A369D;--dark:#072670;--cream:#F6F4EC;--ink:#111827;--muted:#4B5563;
-  --accent:#FF4D00;--teal:#0D9488;--gl:rgba(255,255,255,.11);--gd:rgba(17,24,39,.08);
+  --cobalt:#0A369D;--dark:#06205E;--cream:#F6F4EC;--ink:#0F172A;--muted:#475569;
+  --accent:#FF4D00;--accent-soft:#FF7833;--teal:#0D9488;
+  --gl:rgba(255,255,255,.09);--gd:rgba(15,23,42,.07);
+  --font-display:'Space Grotesk','Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+  --font-math:'KaTeX_Main','STIX Two Math','Cambria Math','Latin Modern Math','Times New Roman',serif;
+  --radius:12px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#000;overflow:hidden;user-select:none}
+body{font-family:var(--font-sans);background:#050B1C;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
 .deck{width:100vw;height:100vh;position:relative}
 .slide{
-  position:absolute;inset:0;padding:30px 54px 24px;display:flex;flex-direction:column;
-  opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transform:translateX(22px);
-  transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1),visibility 0s linear .4s
+  position:absolute;inset:0;
+  padding:clamp(18px,2.4vh,28px) clamp(28px,3.6vw,54px) clamp(16px,2vh,22px);
+  display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transform:translateX(20px);
+  transition:opacity .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),visibility 0s linear .38s
 }
 .slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
-.slide.active .body>*{animation:up .48s cubic-bezier(.16,1,.3,1) both}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.slide.active .body>*{animation:up .44s cubic-bezier(.16,1,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.slide,.slide.active .body>*{animation:none!important;transition-duration:.01ms!important}}
 
-.blue{background-color:var(--cobalt);background-image:linear-gradient(to right,var(--gl) 1px,transparent 1px),linear-gradient(to bottom,var(--gl) 1px,transparent 1px);background-size:64px 64px;color:#fff}
-.cream{background-color:var(--cream);background-image:linear-gradient(to right,var(--gd) 1px,transparent 1px),linear-gradient(to bottom,var(--gd) 1px,transparent 1px);background-size:64px 64px;color:var(--ink)}
+.blue{
+  background-color:var(--cobalt);
+  background-image:
+    radial-gradient(circle at 88% 12%,rgba(255,120,51,.14),transparent 42%),
+    linear-gradient(to right,var(--gl) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--gl) 1px,transparent 1px);
+  background-size:100% 100%,64px 64px,64px 64px;
+  color:#fff
+}
+.cream{
+  background-color:var(--cream);
+  background-image:
+    linear-gradient(to right,var(--gd) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--gd) 1px,transparent 1px);
+  background-size:64px 64px;
+  color:var(--ink)
+}
 
-.top{display:flex;justify-content:space-between;align-items:center;font-family:Consolas,Menlo,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:8px;opacity:.88;flex-shrink:0}
-.bot{border-bottom:0;border-top:1px solid currentColor;padding:8px 0 0;margin-top:8px}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;gap:14px;padding:10px 0}
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--font-mono);font-size:clamp(12px,1.02vw,14.5px);font-weight:500;
+  letter-spacing:.07em;text-transform:uppercase;
+  border-bottom:1.5px solid rgba(255,255,255,.26);padding-bottom:10px;opacity:.9;flex-shrink:0
+}
+.cream .top{border-bottom-color:rgba(15,23,42,.18)}
+.bot{border-bottom:0;border-top:1.5px solid rgba(255,255,255,.26);padding:10px 0 0;margin-top:12px}
+.cream .bot{border-top-color:rgba(15,23,42,.18)}
 
-h1,h2{font-family:'Arial Black',Impact,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:.96}
-h2{font-size:clamp(28px,4vw,54px);margin-bottom:4px}
-.acc{color:var(--accent)}.blue .acc{color:#FF7833}
-.lead{font-size:clamp(15px,1.55vw,21px);line-height:1.5;max-width:960px;opacity:.94}
-.small{font-size:clamp(13px,1.15vw,16px);line-height:1.45;opacity:.9}
+.body{
+  flex:1;display:flex;flex-direction:column;justify-content:flex-start;
+  min-height:0;gap:clamp(14px,1.9vh,22px);padding:clamp(10px,1.6vh,18px) 0 2px
+}
 
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:stretch}
-.g2c{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+h1,h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;line-height:1.06}
+h2{font-size:clamp(32px,4vw,56px);flex-shrink:0}
+.acc{color:var(--accent)}.blue .acc{color:var(--accent-soft)}
+.lead{font-size:clamp(18px,1.8vw,25px);line-height:1.45;opacity:.95;max-width:none}
+.small{font-size:clamp(14.5px,1.3vw,18.5px);line-height:1.46;opacity:.92}
 
-.card{border:1.5px solid currentColor;padding:20px 22px;display:flex;flex-direction:column;justify-content:flex-start;transition:transform .3s ease,box-shadow .3s ease}
-.blue .card{background:rgba(7,38,112,.62)}
-.cream .card{background:rgba(255,255,255,.84)}
-.card.darkcard{background:#111827!important;color:#F6F4EC!important;border-color:#111827}
-.card.darkcard .tag{color:#FF7833}
-.slide.active .card:hover{transform:translateY(-3px);box-shadow:10px 12px 0 rgba(17,24,39,.11)}
-.card h3{font-size:clamp(16px,1.5vw,21px);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:9px}
-.card p,.card li{font-size:clamp(14.5px,1.3vw,18px);line-height:1.48}
-.card ul{padding-left:18px}
-.card li+li{margin-top:6px}
+/* Grillas expandidas a toda la diapositiva */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}
+.g2c{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.9vw,26px);flex:1;min-height:0;align-items:stretch}
+.col-stack{display:flex;flex-direction:column;gap:clamp(12px,1.6vh,18px);min-height:0}
+.col-stack .card{flex:1}
 
-.tag{font-family:Consolas,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;opacity:.84}
-.pill{display:inline-block;border:1px solid currentColor;padding:2px 10px;font-family:Consolas,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.card{
+  border-radius:var(--radius);
+  padding:clamp(20px,2.3vw,30px) clamp(22px,2.5vw,34px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.4vh,16px);
+  min-height:0;transition:transform .28s ease,box-shadow .28s ease
+}
+.card-main{display:flex;flex-direction:column;gap:clamp(10px,1.4vh,16px);flex:1;justify-content:flex-start;padding-top:4px}
+.callout{
+  margin-top:auto;padding:clamp(10px,1.4vh,15px) clamp(14px,1.6vw,18px);
+  border-radius:9px;border-left:3.5px solid var(--accent);
+  font-size:clamp(15px,1.38vw,19.5px);line-height:1.45
+}
+.blue .callout{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}
+.cream .callout{background:rgba(10,54,157,.06);border-left-color:var(--cobalt);color:var(--ink)}
+.darkcard .callout{background:rgba(255,255,255,.08);border-left-color:var(--accent-soft);color:#E2E8F0}
+.card-foot{
+  padding-top:clamp(10px,1.3vh,14px);border-top:1px solid rgba(15,23,42,.12);
+  font-size:clamp(15.5px,1.42vw,20.5px);flex-shrink:0
+}
+.blue .card-foot,.darkcard .card-foot{border-top-color:rgba(255,255,255,.16)}
+
+.blue .card{
+  background:rgba(6,32,94,.72);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(255,255,255,.24);
+  box-shadow:0 12px 30px rgba(3,15,48,.22)
+}
+.cream .card{
+  background:rgba(255,255,255,.94);
+  border:1.5px solid rgba(15,23,42,.15);
+  box-shadow:0 10px 28px rgba(15,23,42,.06)
+}
+.card.featured{border-color:var(--accent-soft);border-width:2.5px;box-shadow:0 14px 36px rgba(255,77,0,.18)}
+.card.darkcard{background:#0F172A!important;color:#F8FAFC!important;border:1.5px solid #0F172A;box-shadow:0 14px 34px rgba(15,23,42,.18)}
+.card.darkcard .tag{color:var(--accent-soft)}
+.slide.active .card:hover{transform:translateY(-2px)}
+
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}
+.step-num{
+  font-family:var(--font-display);font-weight:700;font-size:clamp(18px,1.7vw,24px);
+  opacity:.24;line-height:1
+}
+.darkcard .step-num{color:#fff;opacity:.35}
+
+.card h3{font-family:var(--font-display);font-size:clamp(22px,2.2vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.18}
+.card p,.card li{font-size:clamp(17px,1.62vw,23.5px);line-height:1.5}
+.card ul{padding-left:22px;display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px)}
+.step-list{list-style:none;padding-left:0!important;gap:clamp(8px,1.1vh,12px)!important}
+.step-list li{
+  padding:8px 12px;border-radius:8px;border-left:3px solid transparent;
+  transition:background .2s,border-color .2s,opacity .2s
+}
+.step-list li.active-step{background:rgba(255,120,51,.18);border-left-color:var(--accent-soft)}
+.step-list li.opt-step{background:rgba(94,234,212,.15);border-left-color:#5EEAD4}
+
+.tag{
+  font-family:var(--font-mono);font-size:clamp(12px,1vw,14px);font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent)
+}
+.blue .tag{color:#93C5FD}
+.pill{
+  display:inline-block;border:1.5px solid currentColor;border-radius:6px;
+  padding:3px 11px;font-family:var(--font-mono);font-size:clamp(11px,.95vw,13.5px);
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase
+}
 .pill.hot{background:var(--accent);border-color:var(--accent);color:#fff}
-.badge{border:1px solid currentColor;padding:2px 10px;font-weight:700}
+.badge{border:1.5px solid currentColor;border-radius:6px;padding:3px 11px;font-weight:700}
 
-.formula{font-family:Consolas,Menlo,monospace;font-size:clamp(18px,2.4vw,32px);font-weight:700;padding:16px 22px;border:2px solid currentColor;text-align:center;margin:6px 0}
-.blue .formula{background:rgba(6,28,84,.5)}
-.cream .formula{background:#fff}
+/* Ecuaciones estilo LaTeX (KaTeX + respaldo MathML) */
+.formula{
+  font-family:var(--font-math);font-size:clamp(24px,2.85vw,42px);
+  padding:clamp(14px,2vh,22px) 28px;border-radius:var(--radius);
+  text-align:center;flex-shrink:0;width:100%;
+  display:flex;align-items:center;justify-content:center;line-height:1.25
+}
+.blue .formula{background:rgba(5,24,74,.76);border:2px solid rgba(255,255,255,.36)}
+.cream .formula{background:#fff;border:2px solid var(--ink);box-shadow:0 8px 22px rgba(15,23,42,.07)}
+.card .formula{font-size:clamp(21px,2.3vw,34px);padding:clamp(12px,1.6vh,18px) 18px}
+.tex-inline{font-family:var(--font-math);font-size:1.08em;vertical-align:baseline}
+.tex-display .katex{font-size:1em}
+.tex-accent{color:var(--accent-soft)}
+.cream .tex-accent{color:var(--accent)}
+.katex-display{margin:0!important}
+math{font-family:var(--font-math)}
 
-pre{font-family:Consolas,Menlo,monospace;font-size:clamp(12px,1.15vw,16px);line-height:1.55;white-space:pre-wrap}
-.codebox{background:#0B132B;color:#E5E7EB;border:1.5px solid rgba(255,255,255,.3);padding:16px 18px}
-.cream .codebox{border-color:var(--ink)}
-.codebox .kw{color:#FF7833;font-weight:700}.codebox .cm{color:#93B0E8}.codebox .fn{color:#5EEAD4;font-weight:700}
+pre{font-family:var(--font-mono);font-size:clamp(14.5px,1.34vw,19.5px);line-height:1.55;white-space:pre-wrap}
+code{font-family:var(--font-mono);font-size:.92em}
 
-.stage{border:1.5px solid currentColor;padding:16px;display:flex;flex-direction:column;align-items:center}
-.blue .stage{background:rgba(6,28,84,.72)}
-.cream .stage{background:#fff}
-.stage svg{width:100%;height:auto;max-height:52vh;display:block}
-.chartstage{border:1.5px solid var(--ink);background:#fff;padding:10px 14px;display:flex;flex-direction:column;align-items:center}
-.chartstage svg{width:100%;height:auto;max-height:56vh;display:block}
+/* Caja de código con seguimiento paso a paso */
+.codebox{
+  background:#0B1226;color:#E2E8F0;border-radius:var(--radius);
+  border:1.5px solid rgba(255,255,255,.26);
+  padding:clamp(16px,2vw,24px) clamp(18px,2.2vw,26px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.3vh,14px);
+  min-height:0;box-shadow:0 14px 34px rgba(2,6,23,.28)
+}
+.cream .codebox{border-color:#0F172A}
+.codebox .tag{color:#5EEAD4}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}
+.code-lines{
+  font-family:var(--font-mono);font-size:clamp(13.5px,1.25vw,18.5px);line-height:1.5;
+  display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;overflow:hidden
+}
+.cl{
+  display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;
+  padding:2px 10px 2px 6px;border-left:3px solid transparent;border-radius:0 6px 6px 0;
+  white-space:pre;transition:background .2s,border-color .2s,opacity .2s
+}
+.cl .ln{color:#64748B;text-align:right;font-size:.82em;user-select:none}
+.cl.hl{background:rgba(255,120,51,.19);border-left-color:#FF7833;color:#FFFFFF}
+.cl.hl .ln{color:#FF8B53;font-weight:700}
+.cl.dim{opacity:.45}
+.codebox .kw{color:#FF8B53;font-weight:700}.codebox .cm{color:#93C5FD}.codebox .fn{color:#5EEAD4;font-weight:700}
 
-.lbl{font-family:Consolas,Menlo,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.9;margin-bottom:8px;text-align:center;font-weight:700}
-.ctrls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
-.btn{background:transparent;color:inherit;border:1.5px solid currentColor;padding:6px 12px;font-family:Consolas,Menlo,monospace;font-size:11.5px;font-weight:700;text-transform:uppercase;cursor:pointer}
+.trace-bar{
+  background:rgba(15,23,42,.92);border:1px solid rgba(94,234,212,.32);border-radius:9px;
+  padding:clamp(10px,1.3vh,14px) 14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0
+}
+.trace-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trace-badge{
+  font-family:var(--font-mono);font-size:clamp(11px,.95vw,13px);font-weight:700;
+  color:#5EEAD4;text-transform:uppercase;letter-spacing:.06em
+}
+.trace-nav{display:flex;gap:6px;align-items:center}
+.tbtn{
+  background:rgba(255,255,255,.08);color:#F8FAFC;border:1px solid rgba(255,255,255,.32);
+  border-radius:6px;padding:4px 10px;font-family:var(--font-mono);
+  font-size:clamp(11px,.95vw,13px);font-weight:700;cursor:pointer;transition:background .15s,border-color .15s
+}
+.tbtn:hover{background:var(--accent);border-color:var(--accent)}
+.trace-msg{
+  font-family:var(--font-sans);font-size:clamp(13.5px,1.18vw,17px);
+  line-height:1.38;color:#F1F5F9
+}
+.trace-vars{
+  font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);
+  color:#FDE68A;background:rgba(255,255,255,.05);padding:5px 9px;border-radius:6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+
+.stage{
+  border-radius:var(--radius);padding:clamp(14px,1.8vh,22px) clamp(16px,2vw,24px);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  min-height:0;height:100%;gap:10px
+}
+.blue .stage{background:rgba(5,24,74,.78);border:1.5px solid rgba(255,255,255,.26)}
+.cream .stage{background:#fff;border:1.5px solid rgba(15,23,42,.18)}
+.stage svg{flex:1;min-height:0;width:100%;height:100%;display:block}
+
+.chartstage{
+  flex:1;min-height:0;width:100%;
+  border-radius:var(--radius);border:1.5px solid rgba(15,23,42,.18);background:#fff;
+  padding:clamp(10px,1.4vh,16px) clamp(12px,1.6vw,20px);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 28px rgba(15,23,42,.06)
+}
+.chartstage svg{width:100%;height:100%;max-height:100%;display:block}
+
+.lbl{
+  font-family:var(--font-mono);font-size:clamp(13px,1.15vw,16.5px);
+  letter-spacing:.03em;opacity:.95;text-align:center;font-weight:700;flex-shrink:0
+}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;flex-shrink:0}
+.btn{
+  background:rgba(255,255,255,.06);color:inherit;
+  border:1.5px solid rgba(255,255,255,.45);border-radius:8px;
+  padding:8px 15px;font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);
+  font-weight:700;text-transform:uppercase;cursor:pointer;transition:background .18s,border-color .18s,transform .15s
+}
 .btn:hover,.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:active{transform:scale(.97)}
 
-table{width:100%;border-collapse:collapse;font-family:Consolas,Menlo,monospace;font-size:clamp(11.5px,1.1vw,14.5px)}
-th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
-.conclusions table{font-size:clamp(14px,1.3vw,17px)}
-.conclusions th,.conclusions td{padding:9px 10px}
-.conclusions .g3 .card p{font-size:clamp(16px,1.45vw,19px);line-height:1.4}
-.conclusions .tag{font-size:13px}
-.cream th{background:rgba(10,54,157,.1);font-weight:800}
-.blue th{background:rgba(255,255,255,.12);font-weight:800}
+table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:clamp(14.5px,1.35vw,20px)}
+th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;text-align:center}
+.blue th{background:rgba(255,255,255,.12);font-weight:700;font-family:var(--font-display);font-size:clamp(15.5px,1.45vw,21px)}
+.cream th,.cream td{border-color:rgba(15,23,42,.18)}
+.cream th{background:rgba(10,54,157,.09);font-weight:700}
 
-.kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.kbox{border:1.5px solid currentColor;padding:10px 14px;background:rgba(255,255,255,.82)}
-.kbox .knum{font-family:'Arial Black',Impact,sans-serif;font-size:clamp(20px,2.2vw,30px);line-height:1.05;color:var(--accent)}
-.kbox .ktxt{font-family:Consolas,Menlo,monospace;font-size:11px;text-transform:uppercase;margin-top:3px;opacity:.85}
+.conclusions .table-wrap{padding:clamp(14px,1.8vh,22px) clamp(18px,2vw,26px);flex:1.05;justify-content:center}
+.conclusions .g3{flex:.95}
+.conclusions .g3 .card{padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,28px);justify-content:flex-start;gap:clamp(8px,1.1vh,14px)}
+.conclusions .g3 .card .card-main{justify-content:center;gap:6px}
+.conclusions .g3 .card h3{font-size:clamp(19px,1.8vw,25px)}
+.conclusions .g3 .card p{font-size:clamp(15.5px,1.42vw,20.5px);line-height:1.45}
 
+.kpi-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);flex-shrink:0}
+.kbox{
+  border-radius:var(--radius);border:1.5px solid rgba(15,23,42,.16);
+  padding:clamp(11px,1.5vh,18px) clamp(16px,1.8vw,24px);
+  background:rgba(255,255,255,.94);
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  box-shadow:0 6px 18px rgba(15,23,42,.05)
+}
+.kbox .knum{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,2.6vw,38px);line-height:1;color:var(--accent);white-space:nowrap}
+.kbox .ktxt{font-family:var(--font-sans);font-size:clamp(13px,1.15vw,17px);font-weight:600;color:var(--muted);text-align:right;line-height:1.25}
+
+/* Portada */
 .hero{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.giant{font-family:'Arial Black',Impact,sans-serif;font-weight:900;font-size:clamp(54px,10.5vw,156px);line-height:.88;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;z-index:2}
-.sculpt{position:absolute;width:44vh;height:44vh;max-width:410px;max-height:410px;z-index:1;pointer-events:none;filter:drop-shadow(0 28px 36px rgba(0,0,0,.45))}
+.giant{
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(62px,10.8vw,168px);line-height:.92;letter-spacing:-.04em;
+  text-transform:uppercase;white-space:nowrap;z-index:2;
+  text-shadow:0 12px 36px rgba(4,18,58,.45)
+}
+.sculpt{
+  position:absolute;width:52vh;height:52vh;max-width:500px;max-height:500px;
+  z-index:1;opacity:.88;pointer-events:none;
+  filter:drop-shadow(0 28px 40px rgba(0,0,0,.4))
+}
 .slide.active .sculpt{animation:float 6s .35s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotateZ(-1.5deg)}50%{transform:translateY(-8px) rotateZ(1.5deg)}}
-.caption{position:absolute;bottom:14px;left:0;max-width:470px;font-size:14.5px;line-height:1.5;z-index:10;background:rgba(7,38,112,.86);backdrop-filter:blur(6px);padding:14px 18px;border-left:3px solid var(--accent)}
+@keyframes float{0%,100%{transform:translateY(0) rotateZ(-1.5deg)}50%{transform:translateY(-9px) rotateZ(1.5deg)}}
+.caption{
+  position:absolute;bottom:14px;left:0;max-width:min(620px,58vw);
+  font-size:clamp(16px,1.5vw,22px);line-height:1.48;z-index:10;
+  background:rgba(6,32,94,.86);backdrop-filter:blur(8px);
+  padding:18px 24px;border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0
+}
 .kpi{position:absolute;bottom:14px;right:0;text-align:right;z-index:10}
-.kpi .num{font-family:'Arial Black',Impact,sans-serif;font-size:clamp(36px,4.5vw,56px);line-height:1}
-.kl{font-family:Consolas,Menlo,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:4px}
+.kpi .num{font-family:var(--font-display);font-weight:700;font-size:clamp(42px,5vw,68px);line-height:1}
+.kl{font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:6px}
 
 .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .3s;z-index:60}
-.navhint{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.navhint{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
 .notes-drawer{
-  position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(900px,92vw);
-  background:rgba(17,24,39,.95);color:#F6F4EC;border:2px solid var(--accent);
-  padding:14px 18px;z-index:80;display:none;font-size:13.5px;line-height:1.5
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(940px,92vw);
+  background:rgba(15,23,42,.96);color:#F8FAFC;border:2px solid var(--accent);border-radius:var(--radius);
+  padding:16px 22px;z-index:80;display:none;font-size:15px;line-height:1.5;box-shadow:0 20px 44px rgba(0,0,0,.45)
 }
 .notes-drawer.open{display:block}
-.notes-head{display:flex;justify-content:space-between;font-family:Consolas,Menlo,monospace;font-size:11px;text-transform:uppercase;color:#FF7833;margin-bottom:6px}
-.overview{position:fixed;inset:0;background:rgba(7,15,36,.94);z-index:90;display:none;padding:28px 40px;overflow-y:auto;color:#fff}
+.notes-head{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px}
+.overview{position:fixed;inset:0;background:rgba(5,12,32,.95);z-index:90;display:none;padding:28px 44px;overflow-y:auto;color:#fff}
 .overview.open{display:block}
-.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
-.ov-item{border:1.5px solid rgba(255,255,255,.28);padding:12px 14px;cursor:pointer;background:rgba(10,54,157,.35)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
+.ov-item{border:1.5px solid rgba(255,255,255,.24);border-radius:10px;padding:14px 16px;cursor:pointer;background:rgba(10,54,157,.32);transition:border-color .18s,background .18s}
 .ov-item:hover,.ov-item.cur{border-color:var(--accent);background:rgba(255,77,0,.22)}
-.ov-item .ov-n{font-family:Consolas,Menlo,monospace;font-size:11px;color:#FF7833;font-weight:700}
-.ov-item .ov-t{font-size:14px;font-weight:700;margin-top:4px}
-.ov-item .ov-b{font-size:11px;opacity:.78;margin-top:4px;font-family:Consolas,Menlo,monospace}
+.ov-item .ov-n{font-family:var(--font-mono);font-size:12px;color:var(--accent-soft);font-weight:700}
+.ov-item .ov-t{font-family:var(--font-display);font-size:16px;font-weight:700;margin-top:4px}
+.ov-item .ov-b{font-size:12px;opacity:.8;margin-top:4px;font-family:var(--font-mono)}
 </style>
 </head>
 <body>
@@ -148,7 +349,7 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <line x1="200" y1="355" x2="290" y2="290" stroke="url(#rg)" stroke-width="5"/>
 <circle cx="200" cy="45" r="22" fill="url(#sw)"/><circle cx="85" cy="145" r="24" fill="url(#sa)"/><circle cx="315" cy="135" r="20" fill="url(#sw)"/><circle cx="205" cy="205" r="28" fill="url(#sa)"/><circle cx="115" cy="295" r="22" fill="url(#sw)"/><circle cx="290" cy="290" r="25" fill="url(#sa)"/><circle cx="200" cy="355" r="19" fill="url(#sw)"/>
 </svg>
-<div class="caption"><strong>VERTEX COVER &amp; TSP MÉTRICO</strong><br>Algoritmos polinomiales para problemas NP-completos con garantía de no superar el doble del óptimo (<span class="acc">razón ≤ 2</span>).</div>
+<div class="caption"><strong>Vertex Cover &amp; TSP Métrico</strong><br>Algoritmos polinomiales para problemas NP-completos con garantía de no superar el doble del óptimo (<span class="acc tex-inline" data-tex="\rho \le 2"><math><mi>ρ</mi><mo>≤</mo><mn>2</mn></math></span>).</div>
 <div class="kpi"><div class="num">≤ 2.0×</div><div class="kl">Factor de aproximación</div></div>
 </div>
 <div class="top bot"><span>Teclas: ←/→ avanzar · G índice · N notas · F pantalla completa</span><span class="counter navhint"></span></div>
@@ -160,26 +361,38 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <h2>Clases <span class="acc">P, NP y NP-completo</span></h2>
 <div class="g3">
   <div class="card">
-    <div class="tag">CLASE P</div>
-    <h3>Fáciles de resolver</h3>
-    <p>Problemas que se resuelven en <b>tiempo polinomial O(nᵏ)</b>.</p>
-    <ul style="margin-top:10px">
-      <li>Ordenar una lista</li>
-      <li>Camino mínimo</li>
-      <li><b>Árbol de expansión mínima (MST)</b></li>
-    </ul>
+    <div class="card-head"><span class="tag">Clase P</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Fáciles de resolver</h3>
+      <p>Problemas que se resuelven en <b>tiempo polinomial</b> <span class="tex-inline" data-tex="O(n^k)"><math><mi>O</mi><mo>(</mo><msup><mi>n</mi><mi>k</mi></msup><mo>)</mo></math></span>.</p>
+      <ul>
+        <li>Ordenar una lista</li>
+        <li>Camino mínimo</li>
+        <li><b>Árbol de expansión mínima (MST)</b></li>
+      </ul>
+      <div class="callout"><b>En práctica:</b> incluso con miles de datos responden en milisegundos. Usaremos el <b>MST</b> como base para aproximar TSP.</div>
+    </div>
+    <div class="card-foot"><b>Clave:</b> escalan bien para entradas grandes.</div>
   </div>
   <div class="card">
-    <div class="tag">CLASE NP</div>
-    <h3>Fáciles de verificar</h3>
-    <p>Si alguien nos da una posible solución, podemos comprobar si es válida en <b>tiempo polinomial</b>.</p>
-    <p style="margin-top:10px">Todo problema de P está en NP (<b>P ⊆ NP</b>). No se sabe si P = NP.</p>
+    <div class="card-head"><span class="tag">Clase NP</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3>Fáciles de verificar</h3>
+      <p>Si alguien propone una solución, podemos comprobar si es válida en <b>tiempo polinomial</b>.</p>
+      <p>Todo problema de <span class="tex-inline" data-tex="\text{P}"><math><mi mathvariant="normal">P</mi></math></span> está en <span class="tex-inline" data-tex="\text{NP}"><math><mi mathvariant="normal">NP</mi></math></span>, pero sigue abierto si <span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>.</p>
+      <div class="callout"><b>Analogía (Sudoku):</b> resolver un Sudoku gigante puede tardar horas, pero comprobar si una solución llena es válida toma segundos.</div>
+    </div>
+    <div class="card-foot"><span class="tex-inline" data-tex="\text{P} \subseteq \text{NP}"><math><mi mathvariant="normal">P</mi><mo>⊆</mo><mi mathvariant="normal">NP</mi></math></span></div>
   </div>
   <div class="card darkcard">
-    <div class="tag">NP-COMPLETO</div>
-    <h3>Los más difíciles de NP</h3>
-    <p>No se conoce ningún algoritmo polinomial para resolverlos de forma exacta.</p>
-    <p style="margin-top:10px"><b>Nuestros dos problemas:</b> Vertex Cover y TSP (en decisión son NP-completos; buscar el mínimo es NP-difícil).</p>
+    <div class="card-head"><span class="tag">NP-completo</span><span class="step-num">03</span></div>
+    <div class="card-main">
+      <h3>Los más difíciles de NP</h3>
+      <p>No se conoce ningún algoritmo polinomial para resolverlos de forma exacta.</p>
+      <p><b>Nuestros casos:</b> Vertex Cover y TSP (en decisión son NP-completos; buscar el mínimo es NP-difícil).</p>
+      <div class="callout"><b>Impacto:</b> si se hallara un algoritmo rápido para uno solo, todos los problemas de NP se volverían fáciles (<span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>).</div>
+    </div>
+    <div class="card-foot" style="color:var(--accent-soft)"><b>Meta:</b> aproximar en tiempo polinomial.</div>
   </div>
 </div>
 </div>
@@ -192,20 +405,27 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <h2>¿Por qué <span class="acc">aproximar</span>?</h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">SOLUCIÓN EXACTA</div>
-    <h3>Fuerza Bruta</h3>
-    <p>Siempre encuentra el óptimo <b>C*</b>, pero prueba demasiadas combinaciones:</p>
-    <ul style="margin-top:8px">
-      <li>Vertex Cover: hasta <b>2ⁿ</b> subconjuntos</li>
-      <li>TSP: <b>(n − 1)!</b> recorridos</li>
-      <li>Al crecer n, el tiempo se vuelve inviable.</li>
-    </ul>
+    <div class="card-head"><span class="tag">Solución exacta</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Fuerza Bruta</h3>
+      <p>Siempre encuentra el óptimo <span class="tex-inline" data-tex="C^*"><math><msup><mi>C</mi><mo>*</mo></msup></math></span>, pero prueba demasiadas combinaciones:</p>
+      <ul>
+        <li>Vertex Cover: hasta <span class="tex-inline" data-tex="2^n"><math><msup><mn>2</mn><mi>n</mi></msup></math></span> subconjuntos</li>
+        <li>TSP: <span class="tex-inline" data-tex="(n - 1)!"><math><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo></math></span> recorridos</li>
+      </ul>
+      <div class="callout"><b>Escala real:</b> con <span class="tex-inline" data-tex="n = 20"><math><mi>n</mi><mo>=</mo><mn>20</mn></math></span> en VC hay más de <b>1 millón</b> de subconjuntos; en TSP con <span class="tex-inline" data-tex="n = 13"><math><mi>n</mi><mo>=</mo><mn>13</mn></math></span> ya superan los <b>479 millones</b> de rutas.</div>
+    </div>
+    <div class="card-foot">Exacta, pero exponencial o factorial.</div>
   </div>
-  <div class="card" style="border-color:#FF7833;border-width:2.5px">
-    <div class="tag" style="color:#FF7833">NUESTRA ALTERNATIVA</div>
-    <h3>Algoritmo 2-Aproximado</h3>
-    <p>No garantiza el óptimo exacto, pero corre en <b>tiempo polinomial</b> y asegura matemáticamente que el costo <b>C</b> nunca pasa del doble del óptimo:</p>
-    <div class="formula" style="font-size:24px;padding:12px;margin-top:12px">Razón = C / C* ≤ 2</div>
+  <div class="card featured">
+    <div class="card-head"><span class="tag" style="color:var(--accent-soft)">Nuestra alternativa</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3>Algoritmo 2-Aproximado</h3>
+      <p>No garantiza el óptimo exacto, pero corre en <b>tiempo polinomial</b> y asegura matemáticamente que el costo <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span> nunca pasa del doble del óptimo:</p>
+      <div class="formula tex-display" data-tex="\frac{C}{C^*} \le 2"><math display="block"><mfrac><mi>C</mi><msup><mi>C</mi><mo>*</mo></msup></mfrac><mo>≤</mo><mn>2</mn></math></div>
+      <div class="callout"><b>Qué garantiza:</b> si el óptimo vale 100, nuestra respuesta puede costar 115 o 150, pero <b>jamás</b> pasará de 200 — y termina en milisegundos.</div>
+    </div>
+    <div class="card-foot" style="color:#FFD2BD">Velocidad polinomial + garantía demostrada.</div>
   </div>
 </div>
 </div>
@@ -220,56 +440,78 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <h2>Problema <span class="acc">Vertex Cover</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">DEFINICIÓN</div>
-    <h3>Cobertura mínima de vértices</h3>
-    <p>Dado un grafo <b>G = (V, E)</b>, elegir el subconjunto más pequeño <b>C ⊆ V</b> tal que toda arista <b>(u, v)</b> tenga al menos uno de sus extremos dentro de C.</p>
-    <div class="formula" style="font-size:19px;padding:10px;margin-top:14px">Para toda (u, v) ∈ E : u ∈ C o v ∈ C</div>
+    <div class="card-head"><span class="tag">Definición</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Cobertura mínima de vértices</h3>
+      <p>Dado un grafo <span class="tex-inline" data-tex="G = (V, E)"><math><mi>G</mi><mo>=</mo><mo>(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo>)</mo></math></span>, elegir el subconjunto más pequeño <span class="tex-inline" data-tex="C \subseteq V"><math><mi>C</mi><mo>⊆</mo><mi>V</mi></math></span> tal que toda arista tenga al menos un extremo en <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span>:</p>
+      <div class="formula tex-display" data-tex="\forall (u, v) \in E :\; u \in C \;\lor\; v \in C"><math display="block"><mo>∀</mo><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>∈</mo><mi>E</mi><mo>:</mo><mi>u</mi><mo>∈</mo><mi>C</mi><mo>∨</mo><mi>v</mi><mo>∈</mo><mi>C</mi></math></div>
+      <div class="callout"><b>Por qué está en NP:</b> dada una propuesta <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span>, basta revisar cada arista una vez en <span class="tex-inline" data-tex="O(E)"><math><mi>O</mi><mo>(</mo><mi>E</mi><mo>)</mo></math></span> para validar si cubre todo el grafo.</div>
+    </div>
+    <div class="card-foot">Objetivo: minimizar <span class="tex-inline" data-tex="|C|"><math><mo>|</mo><mi>C</mi><mo>|</mo></math></span>.</div>
   </div>
   <div class="card">
-    <div class="tag">EJEMPLO INTUITIVO</div>
-    <h3>Vigilar todos los enlaces</h3>
-    <ul>
-      <li>Imagina un edificio donde los <b>vértices</b> son cruces y las <b>aristas</b> son pasillos.</li>
-      <li>Queremos poner la menor cantidad de cámaras en cruces para vigilar <b>todos</b> los pasillos.</li>
-      <li>Hallar el mínimo exacto es difícil, pero existe una <b>2-aproximación</b> muy rápida.</li>
-    </ul>
+    <div class="card-head"><span class="tag">Ejemplo intuitivo</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3>Vigilar todos los enlaces</h3>
+      <ul>
+        <li>Imagina un museo donde los <b>vértices</b> son cruces y las <b>aristas</b> son pasillos.</li>
+        <li>Queremos poner la menor cantidad de cámaras en cruces para vigilar <b>todos</b> los pasillos.</li>
+      </ul>
+      <div class="callout"><b>Uso en redes:</b> instalar monitores de tráfico en la menor cantidad posible de <i>routers</i> para supervisar todos los enlaces entre servidores.</div>
+    </div>
+    <div class="card-foot">Hallar el mínimo es difícil, pero aproximarlo cuesta <span class="tex-inline" data-tex="O(V+E)"><math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math></span>.</div>
   </div>
 </div>
 </div>
 <div class="top bot"><span>Vertex Cover · Definición</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Algoritmo 2-aproximado de Vertex Cover" data-time="2:35–3:15" data-note="Leer los 3 pasos del algoritmo (tomar arista, agregar sus dos extremos, eliminar aristas que los tocan) y señalar cómo nuestro código en Python hace exactamente eso en una sola pasada O(V+E).">
+<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Algoritmo 2-aproximado de Vertex Cover" data-time="2:35–3:15" data-note="Explicar el algoritmo a la izquierda y luego usar los botones Paso ▶ dentro del bloque de código derecho para hacer un seguimiento en vivo sobre el grafo de 6 nodos.">
 <div class="top"><span>Vertex Cover</span><span class="pill">Integrante 2</span></div>
 <div class="body">
 <h2>Algoritmo <span class="acc">2-aproximado</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">IDEA DEL ALGORITMO</div>
-<pre>1. Empezar con C = vacío.
+    <div class="card-head"><span class="tag">Idea del algoritmo</span><span class="step-num">O(V+E)</span></div>
+    <div class="card-main">
+      <h3>Arista por arista</h3>
+      <p class="small">Toma cualquier arista sin vigilar y asegura ambos extremos de una vez:</p>
+<pre>1. Empezar con C = ∅.
 2. Mientras queden aristas sin cubrir:
      a) Elegir una arista (u, v).
      b) Agregar u y v a C.
      c) Eliminar todas las aristas que
         tocan a u o a v.
 3. Devolver C.</pre>
-    <p class="small" style="margin-top:12px"><b>Complejidad:</b> recorre cada arista una sola vez → <b>O(V + E)</b>.</p>
+      <div class="callout"><b>Truco del código:</b> en vez de borrar aristas de una lista, usamos <code>cubierto[x]</code>. Al marcar <code>u</code> y <code>v</code> en <code>True</code>, cualquier arista que los toque se salta en <span class="tex-inline" data-tex="O(1)"><math><mi>O</mi><mo>(</mo><mn>1</mn><mo>)</mo></math></span>.</div>
+    </div>
+    <div class="card-foot"><b>Complejidad:</b> recorre cada arista una sola vez → <span class="tex-inline" data-tex="O(V + E)"><math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math></span>.</div>
   </div>
-  <div class="codebox">
-    <div class="tag" style="color:#5EEAD4">CÓDIGO PYTHON · vertex_cover.py</div>
-<pre><span class="kw">def</span> <span class="fn">vertex_cover_2approx</span>(n, aristas):
-    cubierto = [<span class="kw">False</span>] * n
-    cobertura = set()
-    elegidas = []
-
-    <span class="kw">for</span> u, v <span class="kw">in</span> aristas:
-        <span class="kw">if not</span> cubierto[u] <span class="kw">and not</span> cubierto[v]:
-            cubierto[u] = cubierto[v] = <span class="kw">True</span>
-            cobertura.add(u)
-            cobertura.add(v)
-            elegidas.append((u, v))
-
-    <span class="kw">return</span> cobertura, elegidas</pre>
+  <div class="codebox" data-tracer="vc_apx">
+    <div class="code-head"><span class="tag">Código Python · vertex_cover.py</span><span class="trace-badge" data-step-lbl>Paso 1 / 4</span></div>
+    <div class="code-lines">
+      <div class="cl" data-line="1"><span class="ln">01</span><span><span class="kw">def</span> <span class="fn">vertex_cover_2approx</span>(n, aristas):</span></div>
+      <div class="cl" data-line="2"><span class="ln">02</span><span>    cubierto = [<span class="kw">False</span>] * n</span></div>
+      <div class="cl" data-line="3"><span class="ln">03</span><span>    cobertura = set()</span></div>
+      <div class="cl" data-line="4"><span class="ln">04</span><span>    elegidas = []</span></div>
+      <div class="cl" data-line="5"><span class="ln">05</span><span>    <span class="kw">for</span> u, v <span class="kw">in</span> aristas:</span></div>
+      <div class="cl" data-line="6"><span class="ln">06</span><span>        <span class="kw">if not</span> cubierto[u] <span class="kw">and not</span> cubierto[v]:</span></div>
+      <div class="cl" data-line="7"><span class="ln">07</span><span>            cubierto[u] = cubierto[v] = <span class="kw">True</span></span></div>
+      <div class="cl" data-line="8"><span class="ln">08</span><span>            cobertura.add(u); cobertura.add(v)</span></div>
+      <div class="cl" data-line="9"><span class="ln">09</span><span>            elegidas.append((u, v))</span></div>
+      <div class="cl" data-line="10"><span class="ln">10</span><span>    <span class="kw">return</span> cobertura, elegidas</span></div>
+    </div>
+    <div class="trace-bar">
+      <div class="trace-top">
+        <span class="trace-badge">Seguimiento interactivo</span>
+        <div class="trace-nav">
+          <button class="tbtn" data-dir="-1">◀ Ant</button>
+          <button class="tbtn" data-dir="1">Sig ▶</button>
+        </div>
+      </div>
+      <div class="trace-msg" data-msg></div>
+      <div class="trace-vars" data-vars></div>
+    </div>
   </div>
 </div>
 </div>
@@ -279,33 +521,36 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Demo paso a paso: Vertex Cover" data-time="3:15–4:00" data-note="Presionar los botones uno por uno: Inicio -> (B,C) -> (E,F) -> 2-Aprox (4 nodos) -> Óptimo (3 nodos). Resaltar que 4/3 = 1.33 <= 2. Dar pase al Integrante 3.">
 <div class="top"><span>Vertex Cover</span><span class="pill hot">Demo interactiva · Integrante 2</span></div>
 <div class="body">
+<h2>Ejemplo <span class="acc">paso a paso</span></h2>
 <div class="g2c">
-<div>
-  <h2>Ejemplo <span class="acc">paso a paso</span></h2>
-  <p class="lead">Grafo con 6 nodos y 7 aristas:</p>
-  <div class="card" style="margin-top:14px">
-    <div class="tag">SEGUIMIENTO</div>
-    <ul>
-      <li><b>Paso 1:</b> procesamos primero <b>(B, C)</b> → agregamos B y C, y eliminamos las 6 aristas incidentes a B o C.</li>
-      <li><b>Paso 2:</b> solo queda <b>(E, F)</b> → agregamos E y F.</li>
-      <li><b>Resultado 2-aprox:</b> &#123;B, C, E, F&#125; (<b>4 nodos</b>).</li>
-      <li><b>Óptimo real:</b> &#123;B, C, E&#125; (<b>3 nodos</b>) → razón <b>4/3 = 1.33 ≤ 2</b>.</li>
-    </ul>
+<div class="col-stack">
+  <div class="card">
+    <div class="card-head"><span class="tag">Seguimiento · 6 nodos, 7 aristas</span><span class="step-num">VC</span></div>
+    <div class="card-main">
+      <ul class="step-list" id="vc-list">
+        <li data-vc-item="1"><b>Paso 1:</b> procesamos primero <b>(B, C)</b> → agregamos B y C, y eliminamos las 6 aristas incidentes a B o C.</li>
+        <li data-vc-item="2"><b>Paso 2:</b> solo queda <b>(E, F)</b> → agregamos E y F; ya no quedan aristas sin cubrir.</li>
+        <li data-vc-item="3"><b>Resultado 2-aprox:</b> &#123;B, C, E, F&#125; (<b>4 nodos</b>).</li>
+        <li data-vc-item="4"><b>Óptimo real:</b> &#123;B, C, E&#125; (<b>3 nodos</b>).</li>
+      </ul>
+      <div class="callout"><b>¿Por qué sobró el nodo F?</b> Al elegir la arista <code>(E, F)</code> el algoritmo incluye <b>ambos extremos</b> sin verificar que <code>E</code> solo bastaba. Aun así cumple <span class="tex-inline" data-tex="|C| = 2|A| = 4 \le 2|C^*| = 6"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>=</mo><mn>4</mn><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>=</mo><mn>6</mn></math></span>.</div>
+    </div>
+    <div class="card-foot">Razón obtenida: <span class="tex-inline tex-accent" data-tex="\frac{4}{3} = 1.33 \le 2"><math><mfrac><mn>4</mn><mn>3</mn></mfrac><mo>=</mo><mn>1.33</mn><mo>≤</mo><mn>2</mn></math></span></div>
   </div>
 </div>
 <div class="stage">
 <div class="lbl" id="vcs">Grafo original: 6 nodos, 7 aristas</div>
-<svg viewBox="0 0 430 270">
-<g stroke="rgba(255,255,255,.42)" stroke-width="3">
-<line id="e-ab" x1="80" y1="60" x2="210" y2="45"/><line id="e-ac" x1="80" y1="60" x2="90" y2="205"/><line id="e-bc" x1="210" y1="45" x2="90" y2="205"/><line id="e-bd" x1="210" y1="45" x2="235" y2="210"/><line id="e-be" x1="210" y1="45" x2="350" y2="85"/><line id="e-cd" x1="90" y1="205" x2="235" y2="210"/><line id="e-ef" x1="350" y1="85" x2="345" y2="215"/>
+<svg viewBox="0 0 430 275" preserveAspectRatio="xMidYMid meet">
+<g stroke="rgba(255,255,255,.45)" stroke-width="3.5">
+<line id="e-ab" x1="80" y1="60" x2="210" y2="45"/><line id="e-ac" x1="80" y1="60" x2="90" y2="210"/><line id="e-bc" x1="210" y1="45" x2="90" y2="210"/><line id="e-bd" x1="210" y1="45" x2="235" y2="215"/><line id="e-be" x1="210" y1="45" x2="350" y2="85"/><line id="e-cd" x1="90" y1="210" x2="235" y2="215"/><line id="e-ef" x1="350" y1="85" x2="345" y2="220"/>
 </g>
-<g font-family="Consolas,monospace" font-weight="bold" fill="#fff" text-anchor="middle" stroke-width="2.5">
-<g id="n-a"><circle cx="80" cy="60" r="20" fill="#072670" stroke="#fff"/><text x="80" y="65">A</text></g>
-<g id="n-b"><circle cx="210" cy="45" r="20" fill="#072670" stroke="#fff"/><text x="210" y="50">B</text></g>
-<g id="n-c"><circle cx="90" cy="205" r="20" fill="#072670" stroke="#fff"/><text x="90" y="210">C</text></g>
-<g id="n-d"><circle cx="235" cy="210" r="20" fill="#072670" stroke="#fff"/><text x="235" y="215">D</text></g>
-<g id="n-e"><circle cx="350" cy="85" r="20" fill="#072670" stroke="#fff"/><text x="350" y="90">E</text></g>
-<g id="n-f"><circle cx="345" cy="215" r="20" fill="#072670" stroke="#fff"/><text x="345" y="220">F</text></g>
+<g font-family="JetBrains Mono,Consolas,monospace" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle" stroke-width="2.8">
+<g id="n-a"><circle cx="80" cy="60" r="22" fill="#06205E" stroke="#fff"/><text x="80" y="66">A</text></g>
+<g id="n-b"><circle cx="210" cy="45" r="22" fill="#06205E" stroke="#fff"/><text x="210" y="51">B</text></g>
+<g id="n-c"><circle cx="90" cy="210" r="22" fill="#06205E" stroke="#fff"/><text x="90" y="216">C</text></g>
+<g id="n-d"><circle cx="235" cy="215" r="22" fill="#06205E" stroke="#fff"/><text x="235" y="221">D</text></g>
+<g id="n-e"><circle cx="350" cy="85" r="22" fill="#06205E" stroke="#fff"/><text x="350" y="91">E</text></g>
+<g id="n-f"><circle cx="345" cy="220" r="22" fill="#06205E" stroke="#fff"/><text x="345" y="226">F</text></g>
 </g>
 </svg>
 <div class="ctrls">
@@ -326,53 +571,81 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <section class="slide cream" data-block="Integrante 3 · Demostración VC" data-title="Demostración Vertex Cover: |C| ≤ 2|C*|" data-time="4:00–5:00" data-note="Explicar la demostración en 3 ideas simples: las aristas elegidas A no comparten nodos -> el óptimo C* necesita al menos 1 nodo por cada arista de A (|C*| >= |A|) -> nosotros metemos 2 por arista (|C| = 2|A| <= 2|C*|).">
 <div class="top"><span>Vertex Cover · Demostración</span><span class="pill">Integrante 3</span></div>
 <div class="body">
-<h2>¿Por qué <span class="acc">|C| ≤ 2 · |C*|</span>?</h2>
-<div class="formula">|C| = 2 · |A| ≤ 2 · |C*| &nbsp;⟹&nbsp; |C| / |C*| ≤ 2</div>
+<h2>¿Por qué <span class="acc tex-inline" data-tex="|C| \le 2\,|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>?</h2>
+<div class="formula tex-display" data-tex="|C| = 2\,|A| \le 2\,|C^*| \quad\Longrightarrow\quad \frac{|C|}{|C^*|} \le 2"><math display="block"><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>⟹</mo><mfrac><mrow><mo>|</mo><mi>C</mi><mo>|</mo></mrow><mrow><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
 <div class="g3">
   <div class="card">
-    <div class="tag">PASO 1 · ARISTAS SEPARADAS</div>
-    <h3>Ninguna comparte nodos</h3>
-    <p>Sea <b>A</b> el conjunto de aristas que eligió el algoritmo. Como en cada paso borramos las aristas que tocan a u y v, <b>dos aristas de A nunca comparten un vértice</b>.</p>
+    <div class="card-head"><span class="tag">Paso 1 · Aristas separadas</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Ninguna comparte nodos</h3>
+      <p>Sea <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span> el conjunto de aristas que eligió el algoritmo. Como en cada paso borramos las aristas que tocan a <span class="tex-inline" data-tex="u"><math><mi>u</mi></math></span> y <span class="tex-inline" data-tex="v"><math><mi>v</mi></math></span>, <b>dos aristas de <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span> nunca comparten un vértice</b>.</p>
+      <div class="callout"><b>Visualízalo:</b> son como <i>palitos separados</i> que no se tocan. En la demo: <span class="tex-inline" data-tex="A = \{(B,C),\,(E,F)\}"><math><mi>A</mi><mo>=</mo><mo>{</mo><mo>(</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>)</mo><mo>,</mo><mo>(</mo><mi>E</mi><mo>,</mo><mi>F</mi><mo>)</mo><mo>}</mo></math></span>.</div>
+    </div>
+    <div class="card-foot"><span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span> es un conjunto de aristas disjuntas.</div>
   </div>
   <div class="card">
-    <div class="tag">PASO 2 · MÍNIMO DEL ÓPTIMO</div>
-    <h3>|C*| ≥ |A|</h3>
-    <p>La solución óptima <b>C*</b> debe cubrir cada arista de A. Como no se tocan entre sí, un mismo vértice no puede cubrir dos aristas de A; así que <b>C* necesita al menos 1 nodo por cada arista de A</b>.</p>
+    <div class="card-head"><span class="tag">Paso 2 · Mínimo del óptimo</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3><span class="tex-inline" data-tex="|C^*| \ge |A|"><math><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>≥</mo><mo>|</mo><mi>A</mi><mo>|</mo></math></span></h3>
+      <p>La solución óptima <span class="tex-inline" data-tex="C^*"><math><msup><mi>C</mi><mo>*</mo></msup></math></span> debe cubrir cada arista de <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span>. Como no se tocan entre sí, un mismo vértice no puede cubrir dos aristas de <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span>.</p>
+      <div class="callout"><b>Por qué:</b> una sola cámara no puede tocar dos palitos separados; el óptimo necesita al menos <b>1 nodo por cada arista</b> de <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span>.</div>
+    </div>
+    <div class="card-foot">Cota inferior: <span class="tex-inline" data-tex="|A| \le |C^*|"><math><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>.</div>
   </div>
   <div class="card darkcard">
-    <div class="tag">PASO 3 · CONCLUSIÓN</div>
-    <h3>A lo sumo el doble</h3>
-    <p>Nuestro algoritmo agrega exactamente <b>2 nodos</b> por cada arista de A, mientras el óptimo toma al menos <b>1</b>:</p>
-    <p style="margin-top:8px;font-family:Consolas,monospace;color:#FF7833"><b>|C| = 2|A| ≤ 2|C*|</b></p>
+    <div class="card-head"><span class="tag">Paso 3 · Conclusión</span><span class="step-num">03</span></div>
+    <div class="card-main">
+      <h3>A lo sumo el doble</h3>
+      <p>Nuestro algoritmo agrega exactamente <b>2 nodos</b> por cada arista de <span class="tex-inline" data-tex="A"><math><mi>A</mi></math></span>, mientras el óptimo toma al menos <b>1</b>.</p>
+      <div class="callout"><b>En nuestra demo:</b> <span class="tex-inline" data-tex="|A|=2"><math><mo>|</mo><mi>A</mi><mo>|</mo><mo>=</mo><mn>2</mn></math></span>, el óptimo tomó <span class="tex-inline" data-tex="|C^*|=3 \ge 2"><math><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>=</mo><mn>3</mn><mo>≥</mo><mn>2</mn></math></span> y nosotros <span class="tex-inline" data-tex="|C|=4 \le 6"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>4</mn><mo>≤</mo><mn>6</mn></math></span>.</div>
+    </div>
+    <div class="card-foot" style="color:var(--accent-soft)"><span class="tex-inline" data-tex="|C| = 2\,|A| \le 2\,|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span></div>
   </div>
 </div>
 </div>
 <div class="top bot"><span>Vertex Cover · Demostración formal</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 3 · Demostración VC" data-title="Fuerza bruta: Vertex Cover" data-time="5:00–5:50" data-note="Mostrar que para calcular la razón exacta necesitamos el óptimo real en instancias pequeñas, y para eso implementamos fuerza bruta probando subconjuntos por tamaño creciente. Dar pase al Integrante 4.">
+<section class="slide cream" data-block="Integrante 3 · Demostración VC" data-title="Fuerza bruta: Vertex Cover" data-time="5:00–5:50" data-note="Mostrar que para calcular la razón exacta necesitamos el óptimo real en instancias pequeñas, y usar los botones Sig ▶ del código para mostrar cómo prueba subconjuntos hasta hallar {B,C,E}.">
 <div class="top"><span>Vertex Cover · Fuerza Bruta</span><span class="pill">Integrante 3</span></div>
 <div class="body">
 <h2>Fuerza bruta: <span class="acc">Vertex Cover</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">CÓMO OBTENEMOS EL ÓPTIMO C*</div>
-    <ul>
-      <li>Probamos los subconjuntos de vértices por tamaño creciente: primero de 0, luego de 1, de 2, etc.</li>
-      <li>El primer subconjunto que cubra todas las aristas es garantizadamente el <b>óptimo C*</b>.</li>
-      <li><b>Costo peor caso:</b> <b>O(2ⁿ · E)</b>. Sirve para verificar la razón en grafos pequeños (n = 4 a 18), pero crece muy rápido.</li>
-    </ul>
+    <div class="card-head"><span class="tag">Cómo obtenemos el óptimo</span><span class="step-num">O(2ⁿ·E)</span></div>
+    <div class="card-main">
+      <h3>Búsqueda por tamaño creciente</h3>
+      <ul>
+        <li>Probamos los subconjuntos de vértices de tamaño <span class="tex-inline" data-tex="0, 1, 2, \dots, n"><math><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></math></span> con <code>combinations</code>.</li>
+        <li><b>Peor caso:</b> <span class="tex-inline" data-tex="O(2^n \cdot E)"><math><mi>O</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>⋅</mo><mi>E</mi><mo>)</mo></math></span> (probado en <span class="tex-inline" data-tex="n = 4 \text{ a } 18"><math><mi>n</mi><mo>=</mo><mn>4</mn><mtext> a </mtext><mn>18</mn></math></span>).</li>
+        <li><b>Crecimiento exponencial:</b> en <span class="tex-inline" data-tex="n = 10"><math><mi>n</mi><mo>=</mo><mn>10</mn></math></span> son hasta <b>1,024</b> subconjuntos; en <span class="tex-inline" data-tex="n = 18"><math><mi>n</mi><mo>=</mo><mn>18</mn></math></span> suben a <b>262,144</b>.</li>
+      </ul>
+      <div class="callout"><b>¿Por qué en orden creciente?</b> Porque el <b>primer</b> subconjunto que logre cubrir todas las aristas es automáticamente el óptimo <span class="tex-inline" data-tex="C^*"><math><msup><mi>C</mi><mo>*</mo></msup></math></span>, sin necesidad de revisar tamaños mayores.</div>
+    </div>
+    <div class="card-foot">Con <span class="tex-inline" data-tex="n = 18"><math><mi>n</mi><mo>=</mo><mn>18</mn></math></span>: <b>235.0 ms</b> vs <b>0.0075 ms</b>.</div>
   </div>
-  <div class="codebox">
-    <div class="tag" style="color:#5EEAD4">CÓDIGO PYTHON · vertex_cover.py</div>
-<pre><span class="kw">def</span> <span class="fn">vertex_cover_fuerza_bruta</span>(n, aristas):
-    <span class="kw">for</span> tam <span class="kw">in</span> range(n + 1):
-        <span class="kw">for</span> sub <span class="kw">in</span> itertools.combinations(range(n), tam):
-            candidato = set(sub)
-            <span class="kw">if</span> es_cobertura_valida(candidato, aristas):
-                <span class="kw">return</span> candidato
-    <span class="kw">return</span> set(range(n))</pre>
-    <p class="small" style="margin-top:12px;color:#DCE6FA">Con n = 18 el óptimo tomó <b>235.0 ms</b> frente a <b>0.0075 ms</b> de la 2-aproximación.</p>
+  <div class="codebox" data-tracer="vc_fb">
+    <div class="code-head"><span class="tag">Código Python · vertex_cover.py</span><span class="trace-badge" data-step-lbl>Paso 1 / 3</span></div>
+    <div class="code-lines">
+      <div class="cl" data-line="1"><span class="ln">01</span><span><span class="kw">def</span> <span class="fn">vertex_cover_fuerza_bruta</span>(n, aristas):</span></div>
+      <div class="cl" data-line="2"><span class="ln">02</span><span>    <span class="kw">for</span> tam <span class="kw">in</span> range(n + 1):</span></div>
+      <div class="cl" data-line="3"><span class="ln">03</span><span>        <span class="kw">for</span> sub <span class="kw">in</span> itertools.combinations(range(n), tam):</span></div>
+      <div class="cl" data-line="4"><span class="ln">04</span><span>            candidato = set(sub)</span></div>
+      <div class="cl" data-line="5"><span class="ln">05</span><span>            <span class="kw">if</span> es_cobertura_valida(candidato, aristas):</span></div>
+      <div class="cl" data-line="6"><span class="ln">06</span><span>                <span class="kw">return</span> candidato</span></div>
+      <div class="cl" data-line="7"><span class="ln">07</span><span>    <span class="kw">return</span> set(range(n))</span></div>
+    </div>
+    <div class="trace-bar">
+      <div class="trace-top">
+        <span class="trace-badge">Seguimiento interactivo</span>
+        <div class="trace-nav">
+          <button class="tbtn" data-dir="-1">◀ Ant</button>
+          <button class="tbtn" data-dir="1">Sig ▶</button>
+        </div>
+      </div>
+      <div class="trace-msg" data-msg></div>
+      <div class="trace-vars" data-vars></div>
+    </div>
   </div>
 </div>
 </div>
@@ -387,49 +660,74 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <h2>Problema <span class="acc">TSP Métrico</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">DEFINICIÓN</div>
-    <h3>Problema del Viajante (TSP)</h3>
-    <p>Dadas <b>n ciudades</b> todas conectadas entre sí con distancias positivas, encontrar el recorrido cerrado (<b>ciclo hamiltoniano</b>) que visite cada ciudad una sola vez y regrese al inicio con el <b>menor costo total</b>.</p>
+    <div class="card-head"><span class="tag">Definición</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Problema del Viajante (TSP)</h3>
+      <p>Dadas <span class="tex-inline" data-tex="n"><math><mi>n</mi></math></span> <b>ciudades</b> todas conectadas entre sí con distancias positivas, encontrar el recorrido cerrado (<b>ciclo hamiltoniano</b>) que visite cada ciudad una sola vez y regrese al inicio con el <b>menor costo total</b>.</p>
+      <div class="callout"><b>Ejemplo cotidiano:</b> un repartidor que sale del almacén, entrega paquetes en <span class="tex-inline" data-tex="n"><math><mi>n</mi></math></span> destinos sin repetir ninguno y regresa gastando el menor recorrido posible.</div>
+    </div>
+    <div class="card-foot">Minimizar <span class="tex-inline" data-tex="c(H) = \sum_{i=0}^{n-1} c(v_i, v_{i+1})"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>=</mo><mo>∑</mo><mi>c</mi><mo>(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math></span>.</div>
   </div>
-  <div class="card" style="border-color:#FF7833;border-width:2.5px">
-    <div class="tag" style="color:#FF7833">¿POR QUÉ «MÉTRICO»?</div>
-    <h3>Desigualdad triangular</h3>
-    <div class="formula" style="font-size:20px;padding:10px">c(u, w) ≤ c(u, v) + c(v, w)</div>
-    <p>Significa que <b>ir directo de u a w nunca es más largo que pasar por otra ciudad v</b>. Se cumple siempre en mapas con distancias euclidianas, y es la clave para que los atajos funcionen.</p>
+  <div class="card featured">
+    <div class="card-head"><span class="tag" style="color:var(--accent-soft)">¿Por qué «métrico»?</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3>Desigualdad triangular</h3>
+      <div class="formula tex-display" data-tex="c(u, w) \le c(u, v) + c(v, w)"><math display="block"><mi>c</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>w</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>+</mo><mi>c</mi><mo>(</mo><mi>v</mi><mo>,</mo><mi>w</mi><mo>)</mo></math></div>
+      <p>Significa que <b>ir directo de <span class="tex-inline" data-tex="u"><math><mi>u</mi></math></span> a <span class="tex-inline" data-tex="w"><math><mi>w</mi></math></span> nunca es más largo que pasar por otra ciudad <span class="tex-inline" data-tex="v"><math><mi>v</mi></math></span></b>.</p>
+      <div class="callout"><b>Por qué es indispensable:</b> sin esta regla, un atajo directo podría ser más caro que dar la vuelta por el árbol y rompería la garantía de factor 2.</div>
+    </div>
+    <div class="card-foot" style="color:#FFD2BD">Se cumple siempre en mapas euclidianos 2D.</div>
   </div>
 </div>
 </div>
 <div class="top bot"><span>TSP Métrico · Definición</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Algoritmo 2-aproximado de TSP (MST + Preorden)" data-time="6:30–7:10" data-note="Mostrar las 3 etapas (raíz -> MST con Prim -> preorden cerrando el ciclo) y señalar que el código reutiliza Prim en O(V^2) y un DFS en preorden de 4 líneas.">
+<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Algoritmo 2-aproximado de TSP (MST + Preorden)" data-time="6:30–7:10" data-note="Mostrar las 3 etapas y luego hacer clic en Sig ▶ en el código para recorrer en vivo cómo Prim arma el MST y el preorden construye el tour [1,2,3,4,5].">
 <div class="top"><span>TSP Métrico</span><span class="pill">Integrante 4</span></div>
 <div class="body">
 <h2>Algoritmo <span class="acc">MST + Preorden</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">TRES PASOS</div>
+    <div class="card-head"><span class="tag">Tres pasos</span><span class="step-num">O(V²)</span></div>
+    <div class="card-main">
+      <h3>Del árbol mínimo al tour</h3>
+      <p class="small">Reutilizamos un problema de clase <b>P</b> (el MST con Prim) y lo convertimos en ciclo:</p>
 <pre>1. Elegir una ciudad inicial (raíz r).
 2. Construir el Árbol de Expansión Mínima
    (MST) usando el algoritmo de Prim.
 3. Recorrer el MST en preorden (DFS),
    visitando cada ciudad la primera vez
    que aparece, y volver a la raíz r.</pre>
-    <p class="small" style="margin-top:12px"><b>Complejidad:</b> Prim sobre matriz de distancias cuesta <b>O(V²)</b> y el preorden <b>O(V)</b> → total <b>O(V²)</b>.</p>
+      <div class="callout"><b>Cómo nacen los atajos:</b> al registrar cada ciudad solo la primera vez que la visita el DFS, ignoramos los retornos por el árbol y saltamos en línea recta a la siguiente ciudad nueva.</div>
+    </div>
+    <div class="card-foot"><b>Complejidad:</b> Prim <span class="tex-inline" data-tex="O(V^2)"><math><mi>O</mi><mo>(</mo><msup><mi>V</mi><mn>2</mn></msup><mo>)</mo></math></span> + preorden <span class="tex-inline" data-tex="O(V)"><math><mi>O</mi><mo>(</mo><mi>V</mi><mo>)</mo></math></span> → <span class="tex-inline" data-tex="O(V^2)"><math><mi>O</mi><mo>(</mo><msup><mi>V</mi><mn>2</mn></msup><mo>)</mo></math></span>.</div>
   </div>
-  <div class="codebox">
-    <div class="tag" style="color:#5EEAD4">CÓDIGO PYTHON · tsp_metrico.py</div>
-<pre><span class="kw">def</span> <span class="fn">recorrido_preorden</span>(hijos, nodo, orden):
-    orden.append(nodo)
-    <span class="kw">for</span> vecino <span class="kw">in</span> hijos[nodo]:
-        recorrido_preorden(hijos, vecino, orden)
-
-<span class="kw">def</span> <span class="fn">tsp_2approx</span>(dist, raiz=0):
-    hijos, costo_mst = prim_mst(dist, raiz)
-    tour = []
-    recorrido_preorden(hijos, raiz, tour)
-    costo_tour = costo_recorrido(tour, dist)
-    <span class="kw">return</span> tour, costo_tour, costo_mst</pre>
+  <div class="codebox" data-tracer="tsp_apx">
+    <div class="code-head"><span class="tag">Código Python · tsp_metrico.py</span><span class="trace-badge" data-step-lbl>Paso 1 / 4</span></div>
+    <div class="code-lines">
+      <div class="cl" data-line="1"><span class="ln">01</span><span><span class="kw">def</span> <span class="fn">recorrido_preorden</span>(hijos, nodo, orden):</span></div>
+      <div class="cl" data-line="2"><span class="ln">02</span><span>    orden.append(nodo)</span></div>
+      <div class="cl" data-line="3"><span class="ln">03</span><span>    <span class="kw">for</span> vecino <span class="kw">in</span> hijos[nodo]:</span></div>
+      <div class="cl" data-line="4"><span class="ln">04</span><span>        recorrido_preorden(hijos, vecino, orden)</span></div>
+      <div class="cl" data-line="5"><span class="ln">05</span><span><span class="kw">def</span> <span class="fn">tsp_2approx</span>(dist, raiz=0):</span></div>
+      <div class="cl" data-line="6"><span class="ln">06</span><span>    hijos, costo_mst = prim_mst(dist, raiz)</span></div>
+      <div class="cl" data-line="7"><span class="ln">07</span><span>    tour = []</span></div>
+      <div class="cl" data-line="8"><span class="ln">08</span><span>    recorrido_preorden(hijos, raiz, tour)</span></div>
+      <div class="cl" data-line="9"><span class="ln">09</span><span>    costo_tour = costo_recorrido(tour, dist)</span></div>
+      <div class="cl" data-line="10"><span class="ln">10</span><span>    <span class="kw">return</span> tour, costo_tour, costo_mst</span></div>
+    </div>
+    <div class="trace-bar">
+      <div class="trace-top">
+        <span class="trace-badge">Seguimiento interactivo</span>
+        <div class="trace-nav">
+          <button class="tbtn" data-dir="-1">◀ Ant</button>
+          <button class="tbtn" data-dir="1">Sig ▶</button>
+        </div>
+      </div>
+      <div class="trace-msg" data-msg></div>
+      <div class="trace-vars" data-vars></div>
+    </div>
   </div>
 </div>
 </div>
@@ -439,46 +737,49 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Demo paso a paso: TSP Métrico" data-time="7:10–7:50" data-note="Hacer clic en los 4 botones: 1) MST (13.3), 2) Ida y vuelta (26.6), 3) Preorden con atajos (21.5), 4) Óptimo (17.3). Señalar cómo el atajo 3->4 ahorra camino. Dar pase al Integrante 5.">
 <div class="top"><span>TSP Métrico</span><span class="pill hot">Demo interactiva · Integrante 4</span></div>
 <div class="body">
+<h2>Ejemplo <span class="acc">paso a paso</span></h2>
 <div class="g2c">
-<div>
-  <h2>Ejemplo <span class="acc">paso a paso</span></h2>
-  <p class="lead">5 ciudades en el plano con sus distancias reales:</p>
-  <div class="card" style="margin-top:14px">
-    <div class="tag">EVOLUCIÓN DEL RECORRIDO</div>
-    <ul>
-      <li><b>1. MST T:</b> conecta las 5 ciudades con costo <b>13.3</b>.</li>
-      <li><b>2. Ida y vuelta W:</b> recorre cada arista dos veces → <b>26.6</b>.</li>
-      <li><b>3. Preorden H:</b> 1→2→3→4→5→1 usa atajos directos → <b>21.5</b>.</li>
-      <li><b>4. Óptimo H*:</b> 1→2→3→5→4→1 cuesta <b>17.3</b> (razón <b>1.24 ≤ 2</b>).</li>
-    </ul>
+<div class="col-stack">
+  <div class="card">
+    <div class="card-head"><span class="tag">Evolución del recorrido · 5 ciudades</span><span class="step-num">TSP</span></div>
+    <div class="card-main">
+      <ul class="step-list" id="ts-list">
+        <li data-ts-item="0" class="active-step"><b>1. MST <span class="tex-inline" data-tex="T"><math><mi>T</mi></math></span>:</b> conecta las 5 ciudades con costo <b>13.3</b>.</li>
+        <li data-ts-item="1"><b>2. Ida y vuelta <span class="tex-inline" data-tex="W"><math><mi>W</mi></math></span>:</b> recorre cada arista dos veces → <b>26.6</b>.</li>
+        <li data-ts-item="2"><b>3. Preorden <span class="tex-inline" data-tex="H"><math><mi>H</mi></math></span>:</b> 1→2→3→4→5→1 usa atajos directos → <b>21.5</b>.</li>
+        <li data-ts-item="3"><b>4. Óptimo <span class="tex-inline" data-tex="H^*"><math><msup><mi>H</mi><mo>*</mo></msup></math></span>:</b> 1→2→3→5→4→1 cuesta <b>17.3</b>.</li>
+      </ul>
+      <div class="callout"><b>Ahorro de los atajos:</b> <span class="tex-inline" data-tex="3 \to 4"><math><mn>3</mn><mo>→</mo><mn>4</mn></math></span> cuesta <b>5.3</b> en vez de <b>9.9</b> (<span class="tex-inline" data-tex="3\to 2\to 1\to 4"><math><mn>3</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>4</mn></math></span>) y <span class="tex-inline" data-tex="5 \to 1"><math><mn>5</mn><mo>→</mo><mn>1</mn></math></span> cuesta <b>6.2</b> en vez de <b>6.7</b>.<br><b>Cadena real:</b> <span class="tex-inline" data-tex="13.3 \le 17.3 \le 21.5 \le 26.6 \le 34.6"><math><mn>13.3</mn><mo>≤</mo><mn>17.3</mn><mo>≤</mo><mn>21.5</mn><mo>≤</mo><mn>26.6</mn><mo>≤</mo><mn>34.6</mn></math></span>.</div>
+    </div>
+    <div class="card-foot">Razón obtenida: <span class="tex-inline tex-accent" data-tex="\frac{21.5}{17.3} = 1.24 \le 2"><math><mfrac><mn>21.5</mn><mn>17.3</mn></mfrac><mo>=</mo><mn>1.24</mn><mo>≤</mo><mn>2</mn></math></span></div>
   </div>
 </div>
 <div class="stage">
 <div class="lbl" id="tss">Etapa 1: Árbol de expansión mínima T (costo = 13.3)</div>
-<svg viewBox="0 0 430 275">
-  <g id="ts-mst" stroke="#FFFFFF" stroke-width="3.5">
+<svg viewBox="0 0 430 275" preserveAspectRatio="xMidYMid meet">
+  <g id="ts-mst" stroke="#FFFFFF" stroke-width="3.8">
     <line x1="85" y1="138" x2="185" y2="50"/><line x1="85" y1="138" x2="185" y2="226"/>
     <line x1="185" y1="50" x2="315" y2="58"/><line x1="185" y1="226" x2="320" y2="218"/>
   </g>
-  <g font-family="Consolas,monospace" font-size="11" fill="#DCE6FA" font-weight="bold">
-    <text x="118" y="84">3.3</text><text x="118" y="200">3.3</text>
-    <text x="248" y="42">3.3</text><text x="252" y="242">3.4</text>
+  <g font-family="JetBrains Mono,Consolas,monospace" font-size="13" fill="#DCE6FA" font-weight="bold">
+    <text x="115" y="82">3.3</text><text x="115" y="202">3.3</text>
+    <text x="246" y="40">3.3</text><text x="250" y="244">3.4</text>
   </g>
-  <g id="ts-walk" opacity="0" fill="none" stroke="#5EEAD4" stroke-width="2.5" stroke-dasharray="5 4">
+  <g id="ts-walk" opacity="0" fill="none" stroke="#5EEAD4" stroke-width="3" stroke-dasharray="6 4">
     <path d="M88 128 L182 42 L315 50 L315 66 L188 58 L98 138 L188 218 L320 210 L320 226 L182 234 L82 146"/>
   </g>
   <g id="ts-tour" opacity="0">
-    <path d="M85 138 L185 50 L315 58 L185 226 L320 218 Z" fill="rgba(255,77,0,.14)" stroke="#FF7833" stroke-width="3.8" stroke-dasharray="8 5"/>
-    <text x="262" y="138" font-family="Consolas,monospace" font-size="11" font-weight="bold" fill="#FF7833">atajo 3→4 (5.3)</text>
-    <text x="195" y="170" font-family="Consolas,monospace" font-size="11" font-weight="bold" fill="#FF7833">atajo 5→1 (6.2)</text>
+    <path d="M85 138 L185 50 L315 58 L185 226 L320 218 Z" fill="rgba(255,77,0,.16)" stroke="#FF7833" stroke-width="4" stroke-dasharray="8 5"/>
+    <text x="260" y="138" font-family="JetBrains Mono,Consolas,monospace" font-size="12.5" font-weight="bold" fill="#FF8B53">atajo 3→4 (5.3)</text>
+    <text x="190" y="172" font-family="JetBrains Mono,Consolas,monospace" font-size="12.5" font-weight="bold" fill="#FF8B53">atajo 5→1 (6.2)</text>
   </g>
   <g id="ts-opt" opacity="0">
-    <path d="M85 138 L185 50 L315 58 L320 218 L185 226 Z" fill="rgba(94,234,212,.14)" stroke="#5EEAD4" stroke-width="4"/>
-    <text x="334" y="142" font-family="Consolas,monospace" font-size="11" font-weight="bold" fill="#5EEAD4">3→5 (4.0)</text>
+    <path d="M85 138 L185 50 L315 58 L320 218 L185 226 Z" fill="rgba(94,234,212,.15)" stroke="#5EEAD4" stroke-width="4.2"/>
+    <text x="332" y="142" font-family="JetBrains Mono,Consolas,monospace" font-size="12.5" font-weight="bold" fill="#5EEAD4">3→5 (4.0)</text>
   </g>
-  <g font-family="Consolas,monospace" font-weight="bold" fill="#fff" text-anchor="middle" stroke="#fff" stroke-width="2.5">
-    <circle cx="85" cy="138" r="20" fill="#FF4D00"/><circle cx="185" cy="50" r="18" fill="#072670"/><circle cx="315" cy="58" r="18" fill="#072670"/><circle cx="185" cy="226" r="18" fill="#072670"/><circle cx="320" cy="218" r="18" fill="#072670"/>
-    <g stroke="none"><text x="85" y="143">1</text><text x="185" y="55">2</text><text x="315" y="63">3</text><text x="185" y="231">4</text><text x="320" y="223">5</text></g>
+  <g font-family="JetBrains Mono,Consolas,monospace" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle" stroke="#fff" stroke-width="2.6">
+    <circle cx="85" cy="138" r="22" fill="#FF4D00"/><circle cx="185" cy="50" r="20" fill="#06205E"/><circle cx="315" cy="58" r="20" fill="#06205E"/><circle cx="185" cy="226" r="20" fill="#06205E"/><circle cx="320" cy="218" r="20" fill="#06205E"/>
+    <g stroke="none"><text x="85" y="144">1</text><text x="185" y="56">2</text><text x="315" y="64">3</text><text x="185" y="232">4</text><text x="320" y="224">5</text></g>
   </g>
 </svg>
 <div class="ctrls">
@@ -498,56 +799,84 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <section class="slide cream" data-block="Integrante 5 · Demostración TSP" data-title="Demostración TSP: c(H) ≤ 2c(H*)" data-time="7:50–8:50" data-note="Explicar la cadena en 3 frases claras: 1) Quitar una arista al óptimo deja un árbol, así que MST <= óptimo. 2) Ir y volver por el MST cuesta 2*MST. 3) Saltar nodos repetidos con atajos nunca sube el costo por desigualdad triangular.">
 <div class="top"><span>TSP Métrico · Demostración</span><span class="pill">Integrante 5</span></div>
 <div class="body">
-<h2>¿Por qué <span class="acc">c(H) ≤ 2 · c(H*)</span>?</h2>
-<div class="formula">c(H) ≤ c(W) = 2 · c(T) ≤ 2 · c(H*) &nbsp;⟹&nbsp; c(H) / c(H*) ≤ 2</div>
+<h2>¿Por qué <span class="acc tex-inline" data-tex="c(H) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span>?</h2>
+<div class="formula tex-display" data-tex="c(H) \le c(W) = 2\,c(T) \le 2\,c(H^*) \quad\Longrightarrow\quad \frac{c(H)}{c(H^*)} \le 2"><math display="block"><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><mi>W</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo><mo>⟹</mo><mfrac><mrow><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
 <div class="g3">
   <div class="card">
-    <div class="tag">PASO 1 · MST VS ÓPTIMO</div>
-    <h3>c(T) ≤ c(H*)</h3>
-    <p>Si al ciclo óptimo <b>H*</b> le quitamos una arista cualquiera, queda un árbol que conecta todas las ciudades. Como <b>T</b> es el árbol de costo <i>mínimo</i>, <b>c(T) ≤ c(H*)</b>.</p>
+    <div class="card-head"><span class="tag">Paso 1 · MST vs óptimo</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3><span class="tex-inline" data-tex="c(T) \le c(H^*)"><math><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span></h3>
+      <p>Si al ciclo óptimo <span class="tex-inline" data-tex="H^*"><math><msup><mi>H</mi><mo>*</mo></msup></math></span> le quitamos una arista cualquiera, queda un árbol que conecta todas las ciudades. Como <span class="tex-inline" data-tex="T"><math><mi>T</mi></math></span> es el árbol <i>mínimo</i>, nunca cuesta más que <span class="tex-inline" data-tex="H^*"><math><msup><mi>H</mi><mo>*</mo></msup></math></span>.</p>
+      <div class="callout"><b>Analogía del collar:</b> si abres el ciclo óptimo cortando 1 hilo, queda un árbol más barato. <i>(Demo: <span class="tex-inline" data-tex="13.3 \le 17.3"><math><mn>13.3</mn><mo>≤</mo><mn>17.3</mn></math></span>).</i></div>
+    </div>
+    <div class="card-foot">Cota inferior: <span class="tex-inline" data-tex="c(T) \le c(H^*)"><math><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span>.</div>
   </div>
   <div class="card">
-    <div class="tag">PASO 2 · RECORRIDO DOBLE</div>
-    <h3>c(W) = 2 · c(T)</h3>
-    <p>El recorrido completo <b>W</b> del árbol T pasa por cada arista exactamente <b>dos veces</b> (una de ida y otra de vuelta). Por eso su costo es exactamente <b>2 · c(T)</b>.</p>
+    <div class="card-head"><span class="tag">Paso 2 · Recorrido doble</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3><span class="tex-inline" data-tex="c(W) = 2\,c(T)"><math><mi>c</mi><mo>(</mo><mi>W</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo></math></span></h3>
+      <p>El recorrido completo <span class="tex-inline" data-tex="W"><math><mi>W</mi></math></span> del árbol <span class="tex-inline" data-tex="T"><math><mi>T</mi></math></span> pasa por cada arista exactamente <b>dos veces</b> (una de ida y otra de vuelta).</p>
+      <div class="callout"><b>Por qué el doble:</b> como un árbol no tiene ciclos, toda rama que recorres de ida debes caminarla de regreso. <i>(Demo: <span class="tex-inline" data-tex="2 \times 13.3 = 26.6"><math><mn>2</mn><mo>×</mo><mn>13.3</mn><mo>=</mo><mn>26.6</mn></math></span>).</i></div>
+    </div>
+    <div class="card-foot">Doble árbol: <span class="tex-inline" data-tex="c(W) = 2\,c(T) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>W</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span>.</div>
   </div>
   <div class="card darkcard">
-    <div class="tag">PASO 3 · ATAJOS</div>
-    <h3>c(H) ≤ c(W)</h3>
-    <p>Al quedarnos solo con el preorden <b>H</b>, reemplazamos desvíos por <b>atajos directos</b>. Por la desigualdad triangular el costo nunca sube:</p>
-    <p style="margin-top:8px;font-family:Consolas,monospace;color:#FF7833"><b>c(H) ≤ 2·c(T) ≤ 2·c(H*)</b></p>
+    <div class="card-head"><span class="tag">Paso 3 · Atajos</span><span class="step-num">03</span></div>
+    <div class="card-main">
+      <h3><span class="tex-inline" data-tex="c(H) \le c(W)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><mi>W</mi><mo>)</mo></math></span></h3>
+      <p>Al quedarnos solo con el preorden <span class="tex-inline" data-tex="H"><math><mi>H</mi></math></span>, reemplazamos desvíos por <b>atajos directos</b>. Por la desigualdad triangular el costo nunca sube.</p>
+      <div class="callout"><b>Demo real:</b> el atajo <span class="tex-inline" data-tex="3 \to 4"><math><mn>3</mn><mo>→</mo><mn>4</mn></math></span> cuesta <span class="tex-inline" data-tex="5.3"><math><mn>5.3</mn></math></span> en vez de <span class="tex-inline" data-tex="9.9"><math><mn>9.9</mn></math></span>, bajando el tour a <span class="tex-inline" data-tex="21.5 \le 26.6 \le 34.6"><math><mn>21.5</mn><mo>≤</mo><mn>26.6</mn><mo>≤</mo><mn>34.6</mn></math></span>.</div>
+    </div>
+    <div class="card-foot" style="color:var(--accent-soft)"><span class="tex-inline" data-tex="c(H) \le 2\,c(T) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span></div>
   </div>
 </div>
 </div>
 <div class="top bot"><span>TSP Métrico · Demostración formal</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 5 · Demostración TSP" data-title="Fuerza bruta: TSP Métrico" data-time="8:50–9:40" data-note="Mostrar cómo obtenemos el óptimo exacto del TSP fijando la ciudad 0 y probando las (n-1)! permutaciones. Recalcar por qué en n=10 ya son 362,880 recorridos (~649 ms). Dar pase al Integrante 6.">
+<section class="slide cream" data-block="Integrante 5 · Demostración TSP" data-title="Fuerza bruta: TSP Métrico" data-time="8:50–9:40" data-note="Mostrar cómo obtenemos el óptimo exacto del TSP y usar Sig ▶ en el código para recorrer cómo evalúa permutaciones hasta hallar 17.3. Dar pase al Integrante 6.">
 <div class="top"><span>TSP Métrico · Fuerza Bruta</span><span class="pill">Integrante 5</span></div>
 <div class="body">
 <h2>Fuerza bruta: <span class="acc">TSP Métrico</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="tag">CÓMO OBTENEMOS EL ÓPTIMO H*</div>
-    <ul>
-      <li>Fijamos la ciudad <code>0</code> como punto de partida.</li>
-      <li>Generamos todas las <b>(n − 1)!</b> permutaciones de las ciudades restantes y sumamos el costo del ciclo.</li>
-      <li><b>Tiempo:</b> hay <b>(n − 1)!</b> recorridos y calcular cada costo toma <b>O(n)</b>; total <b>O(n · (n − 1)!) = O(n!)</b>. Con n = 10 son <b>362,880</b> recorridos; con n = 13, más de <b>479 millones</b>.</li>
-    </ul>
+    <div class="card-head"><span class="tag">Cómo obtenemos el óptimo</span><span class="step-num">O(n!)</span></div>
+    <div class="card-main">
+      <h3>Todas las permutaciones</h3>
+      <ul>
+        <li>Fijamos la ciudad <code>0</code> y generamos todas las <span class="tex-inline" data-tex="(n - 1)!"><math><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo></math></span> permutaciones de las demás ciudades.</li>
+        <li><b>Tiempo:</b> hay <span class="tex-inline" data-tex="(n - 1)!"><math><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo></math></span> recorridos y cada costo toma <span class="tex-inline" data-tex="O(n)"><math><mi>O</mi><mo>(</mo><mi>n</mi><mo>)</mo></math></span>; total <span class="tex-inline" data-tex="O(n \cdot (n - 1)!) = O(n!)"><math><mi>O</mi><mo>(</mo><mi>n</mi><mo>⋅</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo><mo>)</mo><mo>=</mo><mi>O</mi><mo>(</mo><mi>n</mi><mo>!</mo><mo>)</mo></math></span>.</li>
+        <li><b>Explosión factorial:</b> <span class="tex-inline" data-tex="n=5 \to 24"><math><mi>n</mi><mo>=</mo><mn>5</mn><mo>→</mo><mn>24</mn></math></span> rutas; <span class="tex-inline" data-tex="n=10 \to 362{,}880"><math><mi>n</mi><mo>=</mo><mn>10</mn><mo>→</mo><mn>362,880</mn></math></span>; <span class="tex-inline" data-tex="n=13 \to 479\text{M}"><math><mi>n</mi><mo>=</mo><mn>13</mn><mo>→</mo><mn>479</mn><mtext>M</mtext></math></span>.</li>
+      </ul>
+      <div class="callout"><b>¿Por qué fijamos la ciudad 0?</b> Porque un ciclo es circular (<code>0→1→2→0</code> es igual a <code>1→2→0→1</code>); fijar el inicio evita repetir cada ciclo <span class="tex-inline" data-tex="n"><math><mi>n</mi></math></span> veces.</div>
+    </div>
+    <div class="card-foot">En <span class="tex-inline" data-tex="n = 10"><math><mi>n</mi><mo>=</mo><mn>10</mn></math></span> (362,880 ciclos): <b>649.3 ms</b> vs <b>0.0346 ms</b>.</div>
   </div>
-  <div class="codebox">
-    <div class="tag" style="color:#5EEAD4">CÓDIGO PYTHON · tsp_metrico.py</div>
-<pre><span class="kw">def</span> <span class="fn">tsp_fuerza_bruta</span>(dist):
-    n = len(dist)
-    mejor_costo = math.inf
-    mejor_tour = []
-    <span class="kw">for</span> perm <span class="kw">in</span> itertools.permutations(range(1, n)):
-        tour = [0, *perm]
-        costo = costo_recorrido(tour, dist)
-        <span class="kw">if</span> costo &lt; mejor_costo:
-            mejor_costo, mejor_tour = costo, tour
-    <span class="kw">return</span> mejor_tour, mejor_costo</pre>
-    <p class="small" style="margin-top:10px;color:#DCE6FA">En n = 10 tomó <b>649.3 ms</b> frente a <b>0.0346 ms</b> de la 2-aproximación.</p>
+  <div class="codebox" data-tracer="tsp_fb">
+    <div class="code-head"><span class="tag">Código Python · tsp_metrico.py</span><span class="trace-badge" data-step-lbl>Paso 1 / 4</span></div>
+    <div class="code-lines">
+      <div class="cl" data-line="1"><span class="ln">01</span><span><span class="kw">def</span> <span class="fn">tsp_fuerza_bruta</span>(dist):</span></div>
+      <div class="cl" data-line="2"><span class="ln">02</span><span>    n = len(dist)</span></div>
+      <div class="cl" data-line="3"><span class="ln">03</span><span>    mejor_costo = math.inf</span></div>
+      <div class="cl" data-line="4"><span class="ln">04</span><span>    mejor_tour = []</span></div>
+      <div class="cl" data-line="5"><span class="ln">05</span><span>    <span class="kw">for</span> perm <span class="kw">in</span> itertools.permutations(range(1, n)):</span></div>
+      <div class="cl" data-line="6"><span class="ln">06</span><span>        tour = [0, *perm]</span></div>
+      <div class="cl" data-line="7"><span class="ln">07</span><span>        costo = costo_recorrido(tour, dist)</span></div>
+      <div class="cl" data-line="8"><span class="ln">08</span><span>        <span class="kw">if</span> costo &lt; mejor_costo:</span></div>
+      <div class="cl" data-line="9"><span class="ln">09</span><span>            mejor_costo, mejor_tour = costo, tour</span></div>
+      <div class="cl" data-line="10"><span class="ln">10</span><span>    <span class="kw">return</span> mejor_tour, mejor_costo</span></div>
+    </div>
+    <div class="trace-bar">
+      <div class="trace-top">
+        <span class="trace-badge">Seguimiento interactivo</span>
+        <div class="trace-nav">
+          <button class="tbtn" data-dir="-1">◀ Ant</button>
+          <button class="tbtn" data-dir="1">Sig ▶</button>
+        </div>
+      </div>
+      <div class="trace-msg" data-msg></div>
+      <div class="trace-vars" data-vars></div>
+    </div>
   </div>
 </div>
 </div>
@@ -561,128 +890,128 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <div class="body">
 <h2>Razón obtenida <span class="acc">vs. n</span></h2>
 <div class="chartstage">
-  <svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" role="img">
-<style>.exp-chart text{font-family:Consolas,Menlo,Monaco,monospace;fill:#111827}.exp-chart .title{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:15px}.exp-chart .sub{font-size:11px;fill:#4B5563}.exp-chart .tick{font-size:10.5px;fill:#4B5563}.exp-chart .axis-lbl{font-size:11px;font-weight:700;fill:#111827}.exp-chart .val{font-size:10.5px;font-weight:700}</style>
-<rect width="960" height="410" fill="#FFFFFF"/>
-<text x="16" y="26" class="title">A. Vertex Cover (n = 4 a 18)</text>
-<text x="16" y="44" class="sub">151 grafos aleatorios | nunca supera 2.0</text>
-<line x1="58.0" y1="343.8" x2="456.0" y2="343.8" stroke="#E5E7EB" stroke-width="1"/>
-<text x="50.0" y="347.2" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.00</text>
-<line x1="58.0" y1="282.5" x2="456.0" y2="282.5" stroke="#E5E7EB" stroke-width="1"/>
-<text x="50.0" y="286.0" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.25</text>
-<line x1="58.0" y1="221.2" x2="456.0" y2="221.2" stroke="#E5E7EB" stroke-width="1"/>
-<text x="50.0" y="224.8" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.50</text>
-<line x1="58.0" y1="160.0" x2="456.0" y2="160.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="50.0" y="163.5" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.75</text>
-<line x1="58.0" y1="98.7" x2="456.0" y2="98.7" stroke="#FCA5A5" stroke-width="1"/>
-<text x="50.0" y="102.2" text-anchor="end" class="tick" style="fill:#FF4D00;font-weight:700">2.00</text>
-<line x1="58.0" y1="343.8" x2="456.0" y2="343.8" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="3 3"/>
-<line x1="58.0" y1="98.7" x2="456.0" y2="98.7" stroke="#FF4D00" stroke-width="2.5" stroke-dasharray="7 5"/>
-<text x="452.0" y="91.7" text-anchor="end" class="val" style="fill:#FF4D00">COTA MÁXIMA = 2.0</text>
-<polyline fill="none" stroke="#0A369D" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.8" points="70.0,98.7 123.4,98.7 176.9,98.7 230.3,98.7 283.7,98.7 337.1,160.0 390.6,160.0 444.0,221.2"/>
-<polyline fill="none" stroke="#0A369D" stroke-width="3.2" points="70.0,154.4 123.4,160.7 176.9,192.1 230.3,217.6 283.7,224.4 337.1,222.0 390.6,243.1 444.0,248.4"/>
-<line x1="70.0" y1="356.0" x2="70.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="70.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="70.0" cy="98.7" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="70.0" cy="154.4" r="4.8" fill="#0A369D"/>
-<text x="70.0" y="171.4" text-anchor="middle" class="val" style="fill:#0A369D">1.77</text>
-<line x1="123.4" y1="356.0" x2="123.4" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="123.4" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="123.4" cy="98.7" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="123.4" cy="160.7" r="4.8" fill="#0A369D"/>
-<line x1="176.9" y1="356.0" x2="176.9" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="176.9" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="176.9" cy="98.7" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="176.9" cy="192.1" r="4.8" fill="#0A369D"/>
-<line x1="230.3" y1="356.0" x2="230.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="230.3" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="230.3" cy="98.7" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="230.3" cy="217.6" r="4.8" fill="#0A369D"/>
-<line x1="283.7" y1="356.0" x2="283.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="283.7" y="375.0" text-anchor="middle" class="tick">12</text>
-<circle cx="283.7" cy="98.7" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="283.7" cy="224.4" r="4.8" fill="#0A369D"/>
-<text x="283.7" y="214.4" text-anchor="middle" class="val" style="fill:#0A369D">1.49</text>
-<line x1="337.1" y1="356.0" x2="337.1" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="337.1" y="375.0" text-anchor="middle" class="tick">14</text>
-<circle cx="337.1" cy="160.0" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="337.1" cy="222.0" r="4.8" fill="#0A369D"/>
-<line x1="390.6" y1="356.0" x2="390.6" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="390.6" y="375.0" text-anchor="middle" class="tick">16</text>
-<circle cx="390.6" cy="160.0" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="390.6" cy="243.1" r="4.8" fill="#0A369D"/>
-<line x1="444.0" y1="356.0" x2="444.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="444.0" y="375.0" text-anchor="middle" class="tick">18</text>
-<circle cx="444.0" cy="221.2" r="3.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="1.6"/>
-<circle cx="444.0" cy="248.4" r="4.8" fill="#0A369D"/>
-<text x="444.0" y="238.4" text-anchor="middle" class="val" style="fill:#0A369D">1.39</text>
-<rect x="286" y="304" width="156" height="42" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E7EB"/>
-<line x1="292" y1="316" x2="312" y2="316" stroke="#0A369D" stroke-width="3.2"/>
-<circle cx="302" cy="316" r="3.5" fill="#0A369D"/>
-<text x="318" y="320" class="tick" style="fill:#111827">Razón promedio</text>
-<line x1="292" y1="334" x2="312" y2="334" stroke="#0A369D" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="318" y="338" class="tick" style="fill:#111827">Máximo observado</text>
-<path d="M58.0 62.0 V356.0 H456.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="257.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="16" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 16 209.0)">Razón = Aproximación / Óptimo</text>
-<line x1="480" y1="16" x2="480" y2="394" stroke="#E5E7EB" stroke-width="1.2"/>
-<text x="496" y="26" class="title">B. TSP Métrico (n = 4 a 10)</text>
-<text x="496" y="44" class="sub">135 mapas euclidianos | nunca supera 2.0</text>
-<line x1="538.0" y1="343.8" x2="936.0" y2="343.8" stroke="#E5E7EB" stroke-width="1"/>
-<text x="530.0" y="347.2" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.00</text>
-<line x1="538.0" y1="282.5" x2="936.0" y2="282.5" stroke="#E5E7EB" stroke-width="1"/>
-<text x="530.0" y="286.0" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.25</text>
-<line x1="538.0" y1="221.2" x2="936.0" y2="221.2" stroke="#E5E7EB" stroke-width="1"/>
-<text x="530.0" y="224.8" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.50</text>
-<line x1="538.0" y1="160.0" x2="936.0" y2="160.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="530.0" y="163.5" text-anchor="end" class="tick" style="fill:#4B5563;font-weight:400">1.75</text>
-<line x1="538.0" y1="98.7" x2="936.0" y2="98.7" stroke="#FCA5A5" stroke-width="1"/>
-<text x="530.0" y="102.2" text-anchor="end" class="tick" style="fill:#FF4D00;font-weight:700">2.00</text>
-<line x1="538.0" y1="343.8" x2="936.0" y2="343.8" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="3 3"/>
-<line x1="538.0" y1="98.7" x2="936.0" y2="98.7" stroke="#FF4D00" stroke-width="2.5" stroke-dasharray="7 5"/>
-<text x="932.0" y="91.7" text-anchor="end" class="val" style="fill:#FF4D00">COTA MÁXIMA = 2.0</text>
-<polyline fill="none" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.8" points="550.0,311.7 612.3,304.6 674.7,275.6 737.0,262.2 799.3,276.1 861.7,266.3 924.0,287.2"/>
-<polyline fill="none" stroke="#0D9488" stroke-width="3.2" points="550.0,334.7 612.3,328.1 674.7,319.2 737.0,313.6 799.3,318.3 861.7,299.2 924.0,298.4"/>
-<line x1="550.0" y1="356.0" x2="550.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="550.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="550.0" cy="311.7" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="550.0" cy="334.7" r="4.8" fill="#0D9488"/>
-<text x="550.0" y="324.7" text-anchor="middle" class="val" style="fill:#0D9488">1.04</text>
-<line x1="612.3" y1="356.0" x2="612.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="612.3" y="375.0" text-anchor="middle" class="tick">5</text>
-<circle cx="612.3" cy="304.6" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="612.3" cy="328.1" r="4.8" fill="#0D9488"/>
-<line x1="674.7" y1="356.0" x2="674.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="674.7" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="674.7" cy="275.6" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="674.7" cy="319.2" r="4.8" fill="#0D9488"/>
-<line x1="737.0" y1="356.0" x2="737.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="737.0" y="375.0" text-anchor="middle" class="tick">7</text>
-<circle cx="737.0" cy="262.2" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="737.0" cy="313.6" r="4.8" fill="#0D9488"/>
-<text x="737.0" y="303.6" text-anchor="middle" class="val" style="fill:#0D9488">1.12</text>
-<line x1="799.3" y1="356.0" x2="799.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="799.3" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="799.3" cy="276.1" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="799.3" cy="318.3" r="4.8" fill="#0D9488"/>
-<line x1="861.7" y1="356.0" x2="861.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="861.7" y="375.0" text-anchor="middle" class="tick">9</text>
-<circle cx="861.7" cy="266.3" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="861.7" cy="299.2" r="4.8" fill="#0D9488"/>
-<line x1="924.0" y1="356.0" x2="924.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="924.0" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="924.0" cy="287.2" r="3.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.6"/>
-<circle cx="924.0" cy="298.4" r="4.8" fill="#0D9488"/>
-<text x="924.0" y="288.4" text-anchor="middle" class="val" style="fill:#0D9488">1.19</text>
-<rect x="546" y="90" width="156" height="42" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E7EB"/>
-<line x1="552" y1="102" x2="572" y2="102" stroke="#0D9488" stroke-width="3.2"/>
-<circle cx="562" cy="102" r="3.5" fill="#0D9488"/>
-<text x="578" y="106" class="tick" style="fill:#111827">Razón promedio</text>
-<line x1="552" y1="120" x2="572" y2="120" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="578" y="124" class="tick" style="fill:#111827">Máximo observado</text>
-<path d="M538.0 62.0 V356.0 H936.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="737.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="496" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 496 209.0)">Razón = Aproximación / Óptimo</text>
+  <svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" preserveAspectRatio="xMidYMid meet" role="img">
+<style>.exp-chart text{font-family:"JetBrains Mono",Consolas,Menlo,monospace;fill:#0F172A}.exp-chart .title{font-family:"Space Grotesk","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:19px}.exp-chart .sub{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;fill:#475569;font-weight:500}.exp-chart .tick{font-size:13px;fill:#475569;font-weight:600}.exp-chart .axis-lbl{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;font-weight:700;fill:#0F172A}.exp-chart .val{font-size:13.5px;font-weight:700}.exp-chart .leg-txt{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13px;font-weight:600;fill:#0F172A}</style>
+<rect width="1120" height="440" fill="#FFFFFF"/>
+<text x="20" y="30" class="title">A. Vertex Cover (n = 4 a 18)</text>
+<text x="20" y="50" class="sub">151 grafos aleatorios · nunca supera 2.0</text>
+<line x1="74.0" y1="363.0" x2="532.0" y2="363.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="367.5" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.00</text>
+<line x1="74.0" y1="300.2" x2="532.0" y2="300.2" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="304.7" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.25</text>
+<line x1="74.0" y1="237.5" x2="532.0" y2="237.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="242.0" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.50</text>
+<line x1="74.0" y1="174.8" x2="532.0" y2="174.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="179.3" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.75</text>
+<line x1="74.0" y1="112.1" x2="532.0" y2="112.1" stroke="#FCA5A5" stroke-width="1.2"/>
+<text x="64.0" y="116.6" text-anchor="end" class="tick" style="fill:#FF4D00;font-weight:800">2.00</text>
+<line x1="74.0" y1="363.0" x2="532.0" y2="363.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="74.0" y1="112.1" x2="532.0" y2="112.1" stroke="#FF4D00" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="528.0" y="103.1" text-anchor="end" class="val" style="fill:#FF4D00">COTA MÁXIMA = 2.0</text>
+<polyline fill="none" stroke="#0A369D" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.82" points="90.0,112.1 150.9,112.1 211.7,112.1 272.6,112.1 333.4,112.1 394.3,174.8 455.1,174.8 516.0,237.5"/>
+<polyline fill="none" stroke="#0A369D" stroke-width="4" stroke-linejoin="round" points="90.0,169.1 150.9,175.6 211.7,207.7 272.6,233.8 333.4,240.8 394.3,238.3 455.1,259.9 516.0,265.4"/>
+<line x1="90.0" y1="378.0" x2="90.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="90.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="90.0" cy="112.1" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="90.0" cy="169.1" r="5.8" fill="#0A369D"/>
+<text x="90.0" y="191.1" text-anchor="middle" class="val" style="fill:#0A369D">1.77</text>
+<line x1="150.9" y1="378.0" x2="150.9" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="150.9" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="150.9" cy="112.1" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="150.9" cy="175.6" r="5.8" fill="#0A369D"/>
+<line x1="211.7" y1="378.0" x2="211.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="211.7" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="211.7" cy="112.1" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="211.7" cy="207.7" r="5.8" fill="#0A369D"/>
+<line x1="272.6" y1="378.0" x2="272.6" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="272.6" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="272.6" cy="112.1" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="272.6" cy="233.8" r="5.8" fill="#0A369D"/>
+<line x1="333.4" y1="378.0" x2="333.4" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="333.4" y="401.0" text-anchor="middle" class="tick">12</text>
+<circle cx="333.4" cy="112.1" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="333.4" cy="240.8" r="5.8" fill="#0A369D"/>
+<text x="333.4" y="228.8" text-anchor="middle" class="val" style="fill:#0A369D">1.49</text>
+<line x1="394.3" y1="378.0" x2="394.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="394.3" y="401.0" text-anchor="middle" class="tick">14</text>
+<circle cx="394.3" cy="174.8" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="394.3" cy="238.3" r="5.8" fill="#0A369D"/>
+<line x1="455.1" y1="378.0" x2="455.1" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="455.1" y="401.0" text-anchor="middle" class="tick">16</text>
+<circle cx="455.1" cy="174.8" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="455.1" cy="259.9" r="5.8" fill="#0A369D"/>
+<line x1="516.0" y1="378.0" x2="516.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="516.0" y="401.0" text-anchor="middle" class="tick">18</text>
+<circle cx="516.0" cy="237.5" r="4.2" fill="#FFFFFF" stroke="#0A369D" stroke-width="2.2"/>
+<circle cx="516.0" cy="265.4" r="5.8" fill="#0A369D"/>
+<text x="516.0" y="253.4" text-anchor="middle" class="val" style="fill:#0A369D">1.39</text>
+<rect x="330" y="316" width="192" height="52" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="342" y1="333" x2="368" y2="333" stroke="#0A369D" stroke-width="4"/>
+<circle cx="355" cy="333" r="4.5" fill="#0A369D"/>
+<text x="376" y="337" class="leg-txt">Razón promedio</text>
+<line x1="342" y1="353" x2="368" y2="353" stroke="#0A369D" stroke-width="2.2" stroke-dasharray="5 4"/>
+<text x="376" y="357" class="leg-txt">Máximo observado</text>
+<path d="M74.0 72.0 V378.0 H532.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="303.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="20" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 20 225.0)">Razón = Aproximación / Óptimo</text>
+<line x1="560" y1="18" x2="560" y2="422" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="580" y="30" class="title">B. TSP Métrico (n = 4 a 10)</text>
+<text x="580" y="50" class="sub">135 mapas euclidianos · nunca supera 2.0</text>
+<line x1="634.0" y1="363.0" x2="1092.0" y2="363.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="624.0" y="367.5" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.00</text>
+<line x1="634.0" y1="300.2" x2="1092.0" y2="300.2" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="624.0" y="304.7" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.25</text>
+<line x1="634.0" y1="237.5" x2="1092.0" y2="237.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="624.0" y="242.0" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.50</text>
+<line x1="634.0" y1="174.8" x2="1092.0" y2="174.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="624.0" y="179.3" text-anchor="end" class="tick" style="fill:#475569;font-weight:600">1.75</text>
+<line x1="634.0" y1="112.1" x2="1092.0" y2="112.1" stroke="#FCA5A5" stroke-width="1.2"/>
+<text x="624.0" y="116.6" text-anchor="end" class="tick" style="fill:#FF4D00;font-weight:800">2.00</text>
+<line x1="634.0" y1="363.0" x2="1092.0" y2="363.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="634.0" y1="112.1" x2="1092.0" y2="112.1" stroke="#FF4D00" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1088.0" y="103.1" text-anchor="end" class="val" style="fill:#FF4D00">COTA MÁXIMA = 2.0</text>
+<polyline fill="none" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.82" points="650.0,330.1 721.0,322.8 792.0,293.2 863.0,279.4 934.0,293.7 1005.0,283.7 1076.0,305.0"/>
+<polyline fill="none" stroke="#0D9488" stroke-width="4" stroke-linejoin="round" points="650.0,353.7 721.0,346.9 792.0,337.9 863.0,332.1 934.0,336.9 1005.0,317.3 1076.0,316.5"/>
+<line x1="650.0" y1="378.0" x2="650.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="650.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="650.0" cy="330.1" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="650.0" cy="353.7" r="5.8" fill="#0D9488"/>
+<text x="650.0" y="341.7" text-anchor="middle" class="val" style="fill:#0D9488">1.04</text>
+<line x1="721.0" y1="378.0" x2="721.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="721.0" y="401.0" text-anchor="middle" class="tick">5</text>
+<circle cx="721.0" cy="322.8" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="721.0" cy="346.9" r="5.8" fill="#0D9488"/>
+<line x1="792.0" y1="378.0" x2="792.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="792.0" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="792.0" cy="293.2" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="792.0" cy="337.9" r="5.8" fill="#0D9488"/>
+<line x1="863.0" y1="378.0" x2="863.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="863.0" y="401.0" text-anchor="middle" class="tick">7</text>
+<circle cx="863.0" cy="279.4" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="863.0" cy="332.1" r="5.8" fill="#0D9488"/>
+<text x="863.0" y="320.1" text-anchor="middle" class="val" style="fill:#0D9488">1.12</text>
+<line x1="934.0" y1="378.0" x2="934.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="934.0" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="934.0" cy="293.7" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="934.0" cy="336.9" r="5.8" fill="#0D9488"/>
+<line x1="1005.0" y1="378.0" x2="1005.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1005.0" y="401.0" text-anchor="middle" class="tick">9</text>
+<circle cx="1005.0" cy="283.7" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="1005.0" cy="317.3" r="5.8" fill="#0D9488"/>
+<line x1="1076.0" y1="378.0" x2="1076.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1076.0" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="1076.0" cy="305.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/>
+<circle cx="1076.0" cy="316.5" r="5.8" fill="#0D9488"/>
+<text x="1076.0" y="304.5" text-anchor="middle" class="val" style="fill:#0D9488">1.19</text>
+<rect x="650" y="118" width="192" height="52" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="662" y1="135" x2="688" y2="135" stroke="#0D9488" stroke-width="4"/>
+<circle cx="675" cy="135" r="4.5" fill="#0D9488"/>
+<text x="696" y="139" class="leg-txt">Razón promedio</text>
+<line x1="662" y1="155" x2="688" y2="155" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="5 4"/>
+<text x="696" y="159" class="leg-txt">Máximo observado</text>
+<path d="M634.0 72.0 V378.0 H1092.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="863.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="580" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 580 225.0)">Razón = Aproximación / Óptimo</text>
 </svg>
 </div>
 <div class="kpi-strip">
@@ -699,124 +1028,124 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <div class="body">
 <h2>Tiempo de ejecución <span class="acc">vs. n</span></h2>
 <div class="chartstage">
-  <svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" role="img">
-<style>.exp-chart text{font-family:Consolas,Menlo,Monaco,monospace;fill:#111827}.exp-chart .title{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:15px}.exp-chart .sub{font-size:11px;fill:#4B5563}.exp-chart .tick{font-size:10.5px;fill:#4B5563}.exp-chart .axis-lbl{font-size:11px;font-weight:700;fill:#111827}.exp-chart .val{font-size:10.5px;font-weight:700}</style>
-<rect width="960" height="410" fill="#FFFFFF"/>
-<text x="16" y="26" class="title">A. Vertex Cover — Tiempo vs n</text>
-<text x="16" y="44" class="sub">Fuerza bruta crece exponencialmente; 2-aprox casi en 0 ms</text>
-<line x1="64.0" y1="356.0" x2="452.0" y2="356.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="359.5" text-anchor="end" class="tick">0</text>
-<line x1="64.0" y1="299.5" x2="452.0" y2="299.5" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="303.0" text-anchor="end" class="tick">50</text>
-<line x1="64.0" y1="242.9" x2="452.0" y2="242.9" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="246.4" text-anchor="end" class="tick">100</text>
-<line x1="64.0" y1="186.4" x2="452.0" y2="186.4" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="189.9" text-anchor="end" class="tick">150</text>
-<line x1="64.0" y1="129.8" x2="452.0" y2="129.8" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="133.3" text-anchor="end" class="tick">200</text>
-<line x1="64.0" y1="73.3" x2="452.0" y2="73.3" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="76.8" text-anchor="end" class="tick">250</text>
-<polyline fill="none" stroke="#FF4D00" stroke-width="3.4" points="76.0,356.0 128.0,356.0 180.0,355.8 232.0,355.1 284.0,353.2 336.0,344.4 388.0,301.7 440.0,90.2"/>
-<polyline fill="none" stroke="#0A369D" stroke-width="3.4" points="76.0,356.0 128.0,356.0 180.0,356.0 232.0,356.0 284.0,356.0 336.0,356.0 388.0,356.0 440.0,356.0"/>
-<line x1="76.0" y1="356.0" x2="76.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="76.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="76.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="72.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="128.0" y1="356.0" x2="128.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="128.0" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="128.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="124.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="180.0" y1="356.0" x2="180.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="180.0" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="180.0" cy="355.8" r="4.5" fill="#FF4D00"/>
-<rect x="176.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="232.0" y1="356.0" x2="232.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="232.0" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="232.0" cy="355.1" r="4.5" fill="#FF4D00"/>
-<rect x="228.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="284.0" y1="356.0" x2="284.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="284.0" y="375.0" text-anchor="middle" class="tick">12</text>
-<circle cx="284.0" cy="353.2" r="4.5" fill="#FF4D00"/>
-<rect x="280.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="336.0" y1="356.0" x2="336.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="336.0" y="375.0" text-anchor="middle" class="tick">14</text>
-<circle cx="336.0" cy="344.4" r="4.5" fill="#FF4D00"/>
-<rect x="332.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="388.0" y1="356.0" x2="388.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="388.0" y="375.0" text-anchor="middle" class="tick">16</text>
-<circle cx="388.0" cy="301.7" r="4.5" fill="#FF4D00"/>
-<rect x="384.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="440.0" y1="356.0" x2="440.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="440.0" y="375.0" text-anchor="middle" class="tick">18</text>
-<circle cx="440.0" cy="90.2" r="4.5" fill="#FF4D00"/>
-<rect x="436.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<text x="430.0" y="94.2" text-anchor="end" class="val" style="fill:#FF4D00">FB: 235.0 ms</text>
-<text x="430.0" y="346.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0075 ms</text>
-<rect x="72" y="66" width="212" height="44" fill="#FFFFFF" fill-opacity="0.94" stroke="#E5E7EB"/>
-<line x1="78" y1="78" x2="98" y2="78" stroke="#FF4D00" stroke-width="3.2"/>
-<circle cx="88" cy="78" r="3.5" fill="#FF4D00"/>
-<text x="104" y="82" class="tick" style="fill:#111827">Fuerza bruta O(2^n * E)</text>
-<line x1="78" y1="97" x2="98" y2="97" stroke="#0A369D" stroke-width="3.2"/>
-<rect x="84.5" y="93.5" width="7" height="7" fill="#0A369D"/>
-<text x="104" y="101" class="tick" style="fill:#111827">2-Aproximación O(V + E)</text>
-<path d="M64.0 62.0 V356.0 H452.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="258.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="16" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 16 209.0)">Tiempo promedio (ms)</text>
-<line x1="480" y1="16" x2="480" y2="394" stroke="#E5E7EB" stroke-width="1.2"/>
-<text x="496" y="26" class="title">B. TSP Métrico — Tiempo vs n</text>
-<text x="496" y="44" class="sub">Fuerza bruta se dispara en n = 10; 2-aprox &lt; 0.04 ms</text>
-<line x1="544.0" y1="356.0" x2="932.0" y2="356.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="359.5" text-anchor="end" class="tick">0</text>
-<line x1="544.0" y1="293.0" x2="932.0" y2="293.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="296.5" text-anchor="end" class="tick">150</text>
-<line x1="544.0" y1="230.0" x2="932.0" y2="230.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="233.5" text-anchor="end" class="tick">300</text>
-<line x1="544.0" y1="167.0" x2="932.0" y2="167.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="170.5" text-anchor="end" class="tick">450</text>
-<line x1="544.0" y1="104.0" x2="932.0" y2="104.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="107.5" text-anchor="end" class="tick">600</text>
-<polyline fill="none" stroke="#FF4D00" stroke-width="3.4" points="556.0,356.0 616.7,356.0 677.3,355.9 738.0,355.6 798.7,352.6 859.3,327.2 920.0,83.3"/>
-<polyline fill="none" stroke="#0A369D" stroke-width="3.4" points="556.0,356.0 616.7,356.0 677.3,356.0 738.0,356.0 798.7,356.0 859.3,356.0 920.0,356.0"/>
-<line x1="556.0" y1="356.0" x2="556.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="556.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="556.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="552.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="616.7" y1="356.0" x2="616.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="616.7" y="375.0" text-anchor="middle" class="tick">5</text>
-<circle cx="616.7" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="613.2" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="677.3" y1="356.0" x2="677.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="677.3" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="677.3" cy="355.9" r="4.5" fill="#FF4D00"/>
-<rect x="673.8" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="738.0" y1="356.0" x2="738.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="738.0" y="375.0" text-anchor="middle" class="tick">7</text>
-<circle cx="738.0" cy="355.6" r="4.5" fill="#FF4D00"/>
-<rect x="734.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="798.7" y1="356.0" x2="798.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="798.7" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="798.7" cy="352.6" r="4.5" fill="#FF4D00"/>
-<rect x="795.2" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="859.3" y1="356.0" x2="859.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="859.3" y="375.0" text-anchor="middle" class="tick">9</text>
-<circle cx="859.3" cy="327.2" r="4.5" fill="#FF4D00"/>
-<rect x="855.8" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="920.0" y1="356.0" x2="920.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="920.0" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="920.0" cy="83.3" r="4.5" fill="#FF4D00"/>
-<rect x="916.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<text x="910.0" y="87.3" text-anchor="end" class="val" style="fill:#FF4D00">FB: 649.3 ms</text>
-<text x="910.0" y="346.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0346 ms</text>
-<rect x="552" y="66" width="212" height="44" fill="#FFFFFF" fill-opacity="0.94" stroke="#E5E7EB"/>
-<line x1="558" y1="78" x2="578" y2="78" stroke="#FF4D00" stroke-width="3.2"/>
-<circle cx="568" cy="78" r="3.5" fill="#FF4D00"/>
-<text x="584" y="82" class="tick" style="fill:#111827">Fuerza bruta O(n!)</text>
-<line x1="558" y1="97" x2="578" y2="97" stroke="#0A369D" stroke-width="3.2"/>
-<rect x="564.5" y="93.5" width="7" height="7" fill="#0A369D"/>
-<text x="584" y="101" class="tick" style="fill:#111827">2-Aproximación O(V^2)</text>
-<path d="M544.0 62.0 V356.0 H932.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="738.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="496" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 496 209.0)">Tiempo promedio (ms)</text>
+  <svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" preserveAspectRatio="xMidYMid meet" role="img">
+<style>.exp-chart text{font-family:"JetBrains Mono",Consolas,Menlo,monospace;fill:#0F172A}.exp-chart .title{font-family:"Space Grotesk","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:19px}.exp-chart .sub{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;fill:#475569;font-weight:500}.exp-chart .tick{font-size:13px;fill:#475569;font-weight:600}.exp-chart .axis-lbl{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;font-weight:700;fill:#0F172A}.exp-chart .val{font-size:13.5px;font-weight:700}.exp-chart .leg-txt{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13px;font-weight:600;fill:#0F172A}</style>
+<rect width="1120" height="440" fill="#FFFFFF"/>
+<text x="20" y="30" class="title">A. Vertex Cover — Tiempo vs n</text>
+<text x="20" y="50" class="sub">Fuerza bruta crece exponencialmente · 2-aprox casi en 0 ms</text>
+<line x1="78.0" y1="378.0" x2="528.0" y2="378.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="382.5" text-anchor="end" class="tick">0</text>
+<line x1="78.0" y1="320.3" x2="528.0" y2="320.3" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="324.8" text-anchor="end" class="tick">50</text>
+<line x1="78.0" y1="262.5" x2="528.0" y2="262.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="267.0" text-anchor="end" class="tick">100</text>
+<line x1="78.0" y1="204.8" x2="528.0" y2="204.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="209.3" text-anchor="end" class="tick">150</text>
+<line x1="78.0" y1="147.1" x2="528.0" y2="147.1" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="151.6" text-anchor="end" class="tick">200</text>
+<line x1="78.0" y1="89.3" x2="528.0" y2="89.3" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="93.8" text-anchor="end" class="tick">250</text>
+<polyline fill="none" stroke="#FF4D00" stroke-width="4" stroke-linejoin="round" points="94.0,378.0 153.7,378.0 213.4,377.8 273.1,377.1 332.9,375.1 392.6,366.1 452.3,322.5 512.0,106.6"/>
+<polyline fill="none" stroke="#0A369D" stroke-width="4" stroke-linejoin="round" points="94.0,378.0 153.7,378.0 213.4,378.0 273.1,378.0 332.9,378.0 392.6,378.0 452.3,378.0 512.0,378.0"/>
+<line x1="94.0" y1="378.0" x2="94.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="94.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="94.0" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="89.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="153.7" y1="378.0" x2="153.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="153.7" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="153.7" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="149.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="213.4" y1="378.0" x2="213.4" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="213.4" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="213.4" cy="377.8" r="5.5" fill="#FF4D00"/>
+<rect x="208.9" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="273.1" y1="378.0" x2="273.1" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="273.1" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="273.1" cy="377.1" r="5.5" fill="#FF4D00"/>
+<rect x="268.6" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="332.9" y1="378.0" x2="332.9" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="332.9" y="401.0" text-anchor="middle" class="tick">12</text>
+<circle cx="332.9" cy="375.1" r="5.5" fill="#FF4D00"/>
+<rect x="328.4" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="392.6" y1="378.0" x2="392.6" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="392.6" y="401.0" text-anchor="middle" class="tick">14</text>
+<circle cx="392.6" cy="366.1" r="5.5" fill="#FF4D00"/>
+<rect x="388.1" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="452.3" y1="378.0" x2="452.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="452.3" y="401.0" text-anchor="middle" class="tick">16</text>
+<circle cx="452.3" cy="322.5" r="5.5" fill="#FF4D00"/>
+<rect x="447.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="512.0" y1="378.0" x2="512.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="512.0" y="401.0" text-anchor="middle" class="tick">18</text>
+<circle cx="512.0" cy="106.6" r="5.5" fill="#FF4D00"/>
+<rect x="507.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<text x="498.0" y="111.6" text-anchor="end" class="val" style="fill:#FF4D00">FB: 235.0 ms</text>
+<text x="500.0" y="364.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0075 ms</text>
+<rect x="94" y="86" width="250" height="54" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="106" y1="103" x2="132" y2="103" stroke="#FF4D00" stroke-width="4"/>
+<circle cx="119" cy="103" r="4.5" fill="#FF4D00"/>
+<text x="140" y="107" class="leg-txt">Fuerza bruta O(2^n · E)</text>
+<line x1="106" y1="124" x2="132" y2="124" stroke="#0A369D" stroke-width="4"/>
+<rect x="115" y="120" width="8" height="8" rx="1.5" fill="#0A369D"/>
+<text x="140" y="128" class="leg-txt">2-Aproximación O(V + E)</text>
+<path d="M78.0 72.0 V378.0 H528.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="303.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="20" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 20 225.0)">Tiempo promedio (ms)</text>
+<line x1="560" y1="18" x2="560" y2="422" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="580" y="30" class="title">B. TSP Métrico — Tiempo vs n</text>
+<text x="580" y="50" class="sub">Fuerza bruta se dispara en n = 10 · 2-aprox &lt; 0.04 ms</text>
+<line x1="638.0" y1="378.0" x2="1088.0" y2="378.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="382.5" text-anchor="end" class="tick">0</text>
+<line x1="638.0" y1="314.2" x2="1088.0" y2="314.2" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="318.8" text-anchor="end" class="tick">150</text>
+<line x1="638.0" y1="250.5" x2="1088.0" y2="250.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="255.0" text-anchor="end" class="tick">300</text>
+<line x1="638.0" y1="186.8" x2="1088.0" y2="186.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="191.2" text-anchor="end" class="tick">450</text>
+<line x1="638.0" y1="123.0" x2="1088.0" y2="123.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="127.5" text-anchor="end" class="tick">600</text>
+<polyline fill="none" stroke="#FF4D00" stroke-width="4" stroke-linejoin="round" points="654.0,378.0 723.7,378.0 793.3,377.9 863.0,377.5 932.7,374.6 1002.3,348.9 1072.0,102.0"/>
+<polyline fill="none" stroke="#0A369D" stroke-width="4" stroke-linejoin="round" points="654.0,378.0 723.7,378.0 793.3,378.0 863.0,378.0 932.7,378.0 1002.3,378.0 1072.0,378.0"/>
+<line x1="654.0" y1="378.0" x2="654.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="654.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="654.0" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="649.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="723.7" y1="378.0" x2="723.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="723.7" y="401.0" text-anchor="middle" class="tick">5</text>
+<circle cx="723.7" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="719.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="793.3" y1="378.0" x2="793.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="793.3" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="793.3" cy="377.9" r="5.5" fill="#FF4D00"/>
+<rect x="788.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="863.0" y1="378.0" x2="863.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="863.0" y="401.0" text-anchor="middle" class="tick">7</text>
+<circle cx="863.0" cy="377.5" r="5.5" fill="#FF4D00"/>
+<rect x="858.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="932.7" y1="378.0" x2="932.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="932.7" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="932.7" cy="374.6" r="5.5" fill="#FF4D00"/>
+<rect x="928.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="1002.3" y1="378.0" x2="1002.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1002.3" y="401.0" text-anchor="middle" class="tick">9</text>
+<circle cx="1002.3" cy="348.9" r="5.5" fill="#FF4D00"/>
+<rect x="997.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="1072.0" y1="378.0" x2="1072.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1072.0" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="1072.0" cy="102.0" r="5.5" fill="#FF4D00"/>
+<rect x="1067.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<text x="1058.0" y="107.0" text-anchor="end" class="val" style="fill:#FF4D00">FB: 649.3 ms</text>
+<text x="1060.0" y="364.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0346 ms</text>
+<rect x="654" y="86" width="250" height="54" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="666" y1="103" x2="692" y2="103" stroke="#FF4D00" stroke-width="4"/>
+<circle cx="679" cy="103" r="4.5" fill="#FF4D00"/>
+<text x="700" y="107" class="leg-txt">Fuerza bruta O(n!)</text>
+<line x1="666" y1="124" x2="692" y2="124" stroke="#0A369D" stroke-width="4"/>
+<rect x="675" y="120" width="8" height="8" rx="1.5" fill="#0A369D"/>
+<text x="700" y="128" class="leg-txt">2-Aproximación O(V²)</text>
+<path d="M638.0 72.0 V378.0 H1088.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="863.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="580" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 580 225.0)">Tiempo promedio (ms)</text>
 </svg>
 </div>
 <div class="kpi-strip">
@@ -832,21 +1161,39 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 <div class="top"><span>Cierre</span><span class="badge">Conclusiones · Integrante 6</span></div>
 <div class="body">
 <h2>Resumen y <span class="acc">conclusiones</span></h2>
-<div class="card" style="padding:14px">
+<div class="card table-wrap">
   <table>
     <thead><tr><th>Aspecto</th><th>Vertex Cover</th><th>TSP Métrico</th></tr></thead>
     <tbody>
-      <tr><td><b>Fuerza bruta</b></td><td>O(2ⁿ · E) · n=18 → 235.0 ms</td><td>O(n!) · n=10 → 649.3 ms</td></tr>
-      <tr><td><b>2-Aproximación</b></td><td>O(V + E) · n=18 → 0.0075 ms</td><td>O(V²) · n=10 → 0.0346 ms</td></tr>
-      <tr><td><b>Base de la prueba</b></td><td>Aristas disjuntas A: |C| = 2|A| ≤ 2|C*|</td><td>MST T + atajos: c(H) ≤ 2·c(T) ≤ 2·c(H*)</td></tr>
+      <tr><td><b>Fuerza bruta</b></td><td><span class="tex-inline" data-tex="O(2^n \cdot E)"><math><mi>O</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>⋅</mo><mi>E</mi><mo>)</mo></math></span> · n=18 → 235.0 ms</td><td><span class="tex-inline" data-tex="O(n!)"><math><mi>O</mi><mo>(</mo><mi>n</mi><mo>!</mo><mo>)</mo></math></span> · n=10 → 649.3 ms</td></tr>
+      <tr><td><b>2-Aproximación</b></td><td><span class="tex-inline" data-tex="O(V + E)"><math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math></span> · n=18 → 0.0075 ms</td><td><span class="tex-inline" data-tex="O(V^2)"><math><mi>O</mi><mo>(</mo><msup><mi>V</mi><mn>2</mn></msup><mo>)</mo></math></span> · n=10 → 0.0346 ms</td></tr>
+      <tr><td><b>Base de la prueba</b></td><td><span class="tex-inline" data-tex="|C| = 2|A| \le 2|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span></td><td><span class="tex-inline" data-tex="c(H) \le 2\,c(T) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span></td></tr>
       <tr><td><b>Razón experimental</b></td><td>Media 1.39 – 1.77 · Máx <b>2.00</b></td><td>Media 1.04 – 1.19 · Máx <b>1.33</b></td></tr>
     </tbody>
   </table>
 </div>
 <div class="g3">
-  <div class="card"><div class="tag">1. GARANTÍA</div><p>Demostramos y comprobamos en <b>286 instancias reales</b> que ninguno de los dos algoritmos supera el factor 2.</p></div>
-  <div class="card"><div class="tag">2. VELOCIDAD</div><p>Pasamos de tiempos exponenciales/factoriales a fracciones de milisegundo.</p></div>
-  <div class="card" style="border-color:#FF7833"><div class="tag" style="color:#FF7833">3. PRÁCTICA</div><p>En la práctica la razón promedio queda muy debajo de 2. Código verificable con <code>python3 demo.py</code>.</p></div>
+  <div class="card">
+    <div class="card-head"><span class="tag">1. Garantía</span><span class="step-num">01</span></div>
+    <div class="card-main">
+      <h3>Cota <span class="tex-inline" data-tex="\le 2"><math><mo>≤</mo><mn>2</mn></math></span> verificada</h3>
+      <p>Demostramos y comprobamos en <b>286 instancias reales</b> que ningún algoritmo supera el factor 2.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="tag">2. Velocidad</span><span class="step-num">02</span></div>
+    <div class="card-main">
+      <h3>De exponencial a ms</h3>
+      <p>Pasamos de tiempos exponenciales y factoriales a fracciones de milisegundo.</p>
+    </div>
+  </div>
+  <div class="card featured">
+    <div class="card-head"><span class="tag" style="color:var(--accent-soft)">3. Práctica</span><span class="step-num">03</span></div>
+    <div class="card-main">
+      <h3>Mejor que el peor caso</h3>
+      <p>En la práctica la razón promedio queda muy debajo de 2. Verificable con <code>python3 demo.py</code>.</p>
+    </div>
+  </div>
 </div>
 </div>
 <div class="top bot"><span>¡Gracias! · Preguntas (3 min)</span><span class="counter navhint"></span></div>
@@ -861,14 +1208,28 @@ th,td{border:1px solid currentColor;padding:7px 8px;text-align:center}
 </div>
 
 <div class="overview" id="overview">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:10px">
-    <strong style="font-family:'Arial Black',Impact,sans-serif;font-size:24px;text-transform:uppercase">Índice de diapositivas (16 slides · 6 integrantes)</strong>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:12px">
+    <strong style="font-family:var(--font-display);font-size:26px">Índice de diapositivas (16 slides · 6 integrantes)</strong>
     <button class="btn" id="closeOv">Cerrar (G / Esc)</button>
   </div>
   <div class="ov-grid" id="ovGrid"></div>
 </div>
 
 <script>
+// ---- Renderizado LaTeX con KaTeX (si hay red; si no, queda el MathML nativo) ----
+function renderMath() {
+  if (!window.katex) return;
+  document.querySelectorAll('[data-tex]').forEach(el => {
+    const displayMode = el.classList.contains('tex-display');
+    try {
+      window.katex.render(el.dataset.tex, el, { displayMode, throwOnError: false });
+    } catch (_) {}
+  });
+}
+if (document.readyState === 'complete') renderMath();
+else window.addEventListener('load', renderMath);
+
+// ---- Navegación de diapositivas ----
 const slides = Array.from(document.querySelectorAll('.slide'));
 const bar = document.getElementById('bar');
 const notesDrawer = document.getElementById('notesDrawer');
@@ -921,17 +1282,134 @@ document.querySelectorAll('.counter').forEach(el => el.addEventListener('click',
 }));
 document.addEventListener('click', e => {
   if (overview.classList.contains('open')) return;
-  if (e.target.closest('.btn, .notes-drawer, .counter')) return;
+  if (e.target.closest('.btn, .tbtn, .trace-bar, .code-lines, .notes-drawer, .counter')) return;
   show(e.clientX > innerWidth / 2 ? cur + 1 : cur - 1);
 });
 show(0);
 
-// Demo interactiva 1: Vertex Cover
+// ---- Seguimiento interactivo paso a paso en los 4 bloques de código ----
+const TRACES = {
+  vc_apx: [
+    {
+      lines: [2, 3, 4],
+      msg: 'Inicializa todos los vértices sin cubrir y conjuntos vacíos para la cobertura y las aristas elegidas.',
+      vars: 'cobertura = {} · elegidas = [] · cubierto = [F, F, F, F, F, F]'
+    },
+    {
+      lines: [5, 6, 7, 8, 9],
+      msg: 'Llega la arista (B, C): ninguno está cubierto → agrega B y C y los marca en True.',
+      vars: '(u,v) = (B,C) → cobertura = {B, C} · elegidas = [(B,C)]'
+    },
+    {
+      lines: [5, 6],
+      msg: 'Las siguientes 5 aristas ((A,B), (A,C), (B,D), (B,E), (C,D)) ya tocan B o C → la condición es False y se saltan.',
+      vars: 'Se omiten en O(1) sin borrar listas · cobertura = {B, C}'
+    },
+    {
+      lines: [6, 7, 8, 9, 10],
+      msg: 'Llega (E, F): ninguno cubierto → agrega E y F. Termina el bucle y devuelve 4 nodos.',
+      vars: 'return cobertura = {B, C, E, F} (|C| = 4) · |A| = 2'
+    }
+  ],
+  vc_fb: [
+    {
+      lines: [2, 3],
+      msg: 'Empieza probando subconjuntos chicos: tam = 0, 1 y 2. Ninguno cubre las 7 aristas.',
+      vars: 'tam = 0, 1, 2 → es_cobertura_valida(...) = False'
+    },
+    {
+      lines: [2, 3, 4],
+      msg: 'Sube a tam = 3: combinations() genera ternas de nodos como {A,B,C}, {A,B,D}, ..., {B,C,E}.',
+      vars: 'tam = 3 · candidato = {B, C, E}'
+    },
+    {
+      lines: [5, 6],
+      msg: '{B, C, E} toca las 7 aristas → es_cobertura_valida da True y retorna de inmediato el óptimo.',
+      vars: 'return C* = {B, C, E} (|C*| = 3, mínimo garantizado)'
+    }
+  ],
+  tsp_apx: [
+    {
+      lines: [5, 6],
+      msg: 'Prim construye el árbol mínimo desde la ciudad 1 (índice 0) en O(V²).',
+      vars: 'hijos = {1:[2,4], 2:[3], 4:[5]} · costo_mst = 13.3'
+    },
+    {
+      lines: [1, 2, 3, 4, 8],
+      msg: 'El preorden entra por la raíz 1 y baja primero por la rama izquierda (1 → 2 → 3).',
+      vars: 'tour = [1, 2, 3]'
+    },
+    {
+      lines: [2, 3, 4],
+      msg: 'Al terminar en 3 retrocede a 1 y visita la rama derecha (4 → 5), creando el atajo directo 3 → 4.',
+      vars: 'tour = [1, 2, 3, 4, 5] (atajo 3→4: 5.3 en vez de 9.9)'
+    },
+    {
+      lines: [9, 10],
+      msg: 'costo_recorrido suma el ciclo cerrando 5 → 1 y retorna el tour 2-aproximado.',
+      vars: 'costo_tour = 21.5 ≤ 2 × 13.3 = 26.6'
+    }
+  ],
+  tsp_fb: [
+    {
+      lines: [2, 3, 4],
+      msg: 'Fija la ciudad inicial en 0 y arranca mejor_costo en infinito para guardar el mínimo.',
+      vars: 'n = 5 · mejor_costo = ∞ · mejor_tour = []'
+    },
+    {
+      lines: [5, 6, 7],
+      msg: 'Recorre cada permutación de las ciudades restantes: ej. [1, 2, 3, 4, 5] da costo 21.5.',
+      vars: 'tour = [1, 2, 3, 4, 5] → costo = 21.5 · mejor_costo = 21.5'
+    },
+    {
+      lines: [7, 8, 9],
+      msg: 'Al evaluar [1, 2, 3, 5, 4], su costo 17.3 mejora el récord anterior → actualiza mejor_tour.',
+      vars: '17.3 < 21.5 → mejor_costo = 17.3 · mejor_tour = [1, 2, 3, 5, 4]'
+    },
+    {
+      lines: [10],
+      msg: 'Tras evaluar todas las (n − 1)! permutaciones, devuelve el ciclo hamiltoniano óptimo.',
+      vars: 'return ([1, 2, 3, 5, 4], 17.3) · evaluadas: 4! = 24'
+    }
+  ]
+};
+
+document.querySelectorAll('[data-tracer]').forEach(box => {
+  const steps = TRACES[box.dataset.tracer];
+  if (!steps) return;
+  let idx = 0;
+  const lines = Array.from(box.querySelectorAll('.cl'));
+  const lbl = box.querySelector('[data-step-lbl]');
+  const msg = box.querySelector('[data-msg]');
+  const vars = box.querySelector('[data-vars]');
+
+  function paint() {
+    const st = steps[idx];
+    lbl.textContent = `Paso ${idx + 1} / ${steps.length}`;
+    msg.textContent = st.msg;
+    vars.textContent = st.vars;
+    lines.forEach(el => {
+      const ln = +el.dataset.line;
+      const active = st.lines.includes(ln);
+      el.classList.toggle('hl', active);
+      el.classList.toggle('dim', !active);
+    });
+  }
+
+  box.querySelectorAll('.tbtn').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    idx = (idx + (+btn.dataset.dir) + steps.length) % steps.length;
+    paint();
+  }));
+  paint();
+});
+
+// ---- Demo interactiva 1: Vertex Cover ----
 const E = ['e-bc','e-ab','e-ac','e-bd','e-be','e-cd','e-ef'];
 const N = ['a','b','c','d','e','f'];
-const dim = 'rgba(255,255,255,.12)', norm = 'rgba(255,255,255,.42)';
+const dim = 'rgba(255,255,255,.12)', norm = 'rgba(255,255,255,.45)';
 function setE(ids, c, w) {
-  ids.forEach(i => { const l = document.getElementById(i); l.setAttribute('stroke', c); l.setAttribute('stroke-width', w || 3); });
+  ids.forEach(i => { const l = document.getElementById(i); l.setAttribute('stroke', c); l.setAttribute('stroke-width', w || 3.5); });
 }
 function setN(ids, c) {
   ids.forEach(i => document.querySelector('#n-' + i + ' circle').setAttribute('fill', c));
@@ -946,15 +1424,20 @@ const vcText = [
 document.querySelectorAll('[data-vc]').forEach(b => b.addEventListener('click', () => {
   const s = +b.dataset.vc;
   b.parentElement.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b));
-  setE(E, norm); setN(N, '#072670');
+  setE(E, norm); setN(N, '#06205E');
   document.getElementById('vcs').textContent = vcText[s];
-  if (s === 1) { setE(['e-ab','e-ac','e-bd','e-be','e-cd'], dim); setE(['e-bc'], '#FF7833', 5.5); setN(['b','c'], '#FF4D00'); }
-  if (s === 2) { setE(['e-ab','e-ac','e-bc','e-bd','e-be','e-cd'], dim); setE(['e-ef'], '#FF7833', 5.5); setN(['b','c','e','f'], '#FF4D00'); }
-  if (s === 3) { setE(E, 'rgba(255,255,255,.26)', 3); setE(['e-bc','e-ef'], '#FF7833', 4.5); setN(['b','c','e','f'], '#FF4D00'); }
-  if (s === 4) { setE(E, 'rgba(94,234,212,.55)', 3); setN(['b','c','e'], '#0D9488'); }
+  document.querySelectorAll('[data-vc-item]').forEach(li => {
+    const k = +li.dataset.vcItem;
+    li.classList.toggle('active-step', s > 0 && s < 4 && k === s);
+    li.classList.toggle('opt-step', s === 4 && k === 4);
+  });
+  if (s === 1) { setE(['e-ab','e-ac','e-bd','e-be','e-cd'], dim); setE(['e-bc'], '#FF7833', 6); setN(['b','c'], '#FF4D00'); }
+  if (s === 2) { setE(['e-ab','e-ac','e-bc','e-bd','e-be','e-cd'], dim); setE(['e-ef'], '#FF7833', 6); setN(['b','c','e','f'], '#FF4D00'); }
+  if (s === 3) { setE(E, 'rgba(255,255,255,.26)', 3.5); setE(['e-bc','e-ef'], '#FF7833', 5); setN(['b','c','e','f'], '#FF4D00'); }
+  if (s === 4) { setE(E, 'rgba(94,234,212,.58)', 3.5); setN(['b','c','e'], '#0D9488'); }
 }));
 
-// Demo interactiva 2: TSP Métrico
+// ---- Demo interactiva 2: TSP Métrico ----
 const tsLabels = [
   'Etapa 1: Árbol de expansión mínima T (costo = 13.3)',
   'Etapa 2: Recorrido ida y vuelta W sobre el árbol (2 × 13.3 = 26.6)',
@@ -969,6 +1452,11 @@ document.querySelectorAll('[data-ts]').forEach(b => b.addEventListener('click', 
   document.getElementById('ts-opt').setAttribute('opacity', s === 3 ? 1 : 0);
   document.getElementById('ts-mst').setAttribute('opacity', s === 3 ? 0.28 : 1);
   document.getElementById('tss').textContent = tsLabels[s];
+  document.querySelectorAll('[data-ts-item]').forEach(li => {
+    const k = +li.dataset.tsItem;
+    li.classList.toggle('active-step', s < 3 && k === s);
+    li.classList.toggle('opt-step', s === 3 && k === 3);
+  });
 }));
 </script>
 </body>

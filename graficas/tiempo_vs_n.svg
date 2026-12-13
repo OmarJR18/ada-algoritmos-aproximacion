@@ -1,119 +1,119 @@
-<svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img">
-<style>.exp-chart text{font-family:Consolas,Menlo,Monaco,monospace;fill:#111827}.exp-chart .title{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:15px}.exp-chart .sub{font-size:11px;fill:#4B5563}.exp-chart .tick{font-size:10.5px;fill:#4B5563}.exp-chart .axis-lbl{font-size:11px;font-weight:700;fill:#111827}.exp-chart .val{font-size:10.5px;font-weight:700}</style>
-<rect width="960" height="410" fill="#FFFFFF"/>
-<text x="16" y="26" class="title">A. Vertex Cover — Tiempo vs n</text>
-<text x="16" y="44" class="sub">Fuerza bruta crece exponencialmente; 2-aprox casi en 0 ms</text>
-<line x1="64.0" y1="356.0" x2="452.0" y2="356.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="359.5" text-anchor="end" class="tick">0</text>
-<line x1="64.0" y1="299.5" x2="452.0" y2="299.5" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="303.0" text-anchor="end" class="tick">50</text>
-<line x1="64.0" y1="242.9" x2="452.0" y2="242.9" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="246.4" text-anchor="end" class="tick">100</text>
-<line x1="64.0" y1="186.4" x2="452.0" y2="186.4" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="189.9" text-anchor="end" class="tick">150</text>
-<line x1="64.0" y1="129.8" x2="452.0" y2="129.8" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="133.3" text-anchor="end" class="tick">200</text>
-<line x1="64.0" y1="73.3" x2="452.0" y2="73.3" stroke="#E5E7EB" stroke-width="1"/>
-<text x="56.0" y="76.8" text-anchor="end" class="tick">250</text>
-<polyline fill="none" stroke="#FF4D00" stroke-width="3.4" points="76.0,356.0 128.0,356.0 180.0,355.8 232.0,355.1 284.0,353.2 336.0,344.4 388.0,301.7 440.0,90.2"/>
-<polyline fill="none" stroke="#0A369D" stroke-width="3.4" points="76.0,356.0 128.0,356.0 180.0,356.0 232.0,356.0 284.0,356.0 336.0,356.0 388.0,356.0 440.0,356.0"/>
-<line x1="76.0" y1="356.0" x2="76.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="76.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="76.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="72.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="128.0" y1="356.0" x2="128.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="128.0" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="128.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="124.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="180.0" y1="356.0" x2="180.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="180.0" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="180.0" cy="355.8" r="4.5" fill="#FF4D00"/>
-<rect x="176.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="232.0" y1="356.0" x2="232.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="232.0" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="232.0" cy="355.1" r="4.5" fill="#FF4D00"/>
-<rect x="228.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="284.0" y1="356.0" x2="284.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="284.0" y="375.0" text-anchor="middle" class="tick">12</text>
-<circle cx="284.0" cy="353.2" r="4.5" fill="#FF4D00"/>
-<rect x="280.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="336.0" y1="356.0" x2="336.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="336.0" y="375.0" text-anchor="middle" class="tick">14</text>
-<circle cx="336.0" cy="344.4" r="4.5" fill="#FF4D00"/>
-<rect x="332.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="388.0" y1="356.0" x2="388.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="388.0" y="375.0" text-anchor="middle" class="tick">16</text>
-<circle cx="388.0" cy="301.7" r="4.5" fill="#FF4D00"/>
-<rect x="384.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="440.0" y1="356.0" x2="440.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="440.0" y="375.0" text-anchor="middle" class="tick">18</text>
-<circle cx="440.0" cy="90.2" r="4.5" fill="#FF4D00"/>
-<rect x="436.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<text x="430.0" y="94.2" text-anchor="end" class="val" style="fill:#FF4D00">FB: 235.0 ms</text>
-<text x="430.0" y="346.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0075 ms</text>
-<rect x="72" y="66" width="212" height="44" fill="#FFFFFF" fill-opacity="0.94" stroke="#E5E7EB"/>
-<line x1="78" y1="78" x2="98" y2="78" stroke="#FF4D00" stroke-width="3.2"/>
-<circle cx="88" cy="78" r="3.5" fill="#FF4D00"/>
-<text x="104" y="82" class="tick" style="fill:#111827">Fuerza bruta O(2^n * E)</text>
-<line x1="78" y1="97" x2="98" y2="97" stroke="#0A369D" stroke-width="3.2"/>
-<rect x="84.5" y="93.5" width="7" height="7" fill="#0A369D"/>
-<text x="104" y="101" class="tick" style="fill:#111827">2-Aproximación O(V + E)</text>
-<path d="M64.0 62.0 V356.0 H452.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="258.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="16" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 16 209.0)">Tiempo promedio (ms)</text>
-<line x1="480" y1="16" x2="480" y2="394" stroke="#E5E7EB" stroke-width="1.2"/>
-<text x="496" y="26" class="title">B. TSP Métrico — Tiempo vs n</text>
-<text x="496" y="44" class="sub">Fuerza bruta se dispara en n = 10; 2-aprox &lt; 0.04 ms</text>
-<line x1="544.0" y1="356.0" x2="932.0" y2="356.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="359.5" text-anchor="end" class="tick">0</text>
-<line x1="544.0" y1="293.0" x2="932.0" y2="293.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="296.5" text-anchor="end" class="tick">150</text>
-<line x1="544.0" y1="230.0" x2="932.0" y2="230.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="233.5" text-anchor="end" class="tick">300</text>
-<line x1="544.0" y1="167.0" x2="932.0" y2="167.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="170.5" text-anchor="end" class="tick">450</text>
-<line x1="544.0" y1="104.0" x2="932.0" y2="104.0" stroke="#E5E7EB" stroke-width="1"/>
-<text x="536.0" y="107.5" text-anchor="end" class="tick">600</text>
-<polyline fill="none" stroke="#FF4D00" stroke-width="3.4" points="556.0,356.0 616.7,356.0 677.3,355.9 738.0,355.6 798.7,352.6 859.3,327.2 920.0,83.3"/>
-<polyline fill="none" stroke="#0A369D" stroke-width="3.4" points="556.0,356.0 616.7,356.0 677.3,356.0 738.0,356.0 798.7,356.0 859.3,356.0 920.0,356.0"/>
-<line x1="556.0" y1="356.0" x2="556.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="556.0" y="375.0" text-anchor="middle" class="tick">4</text>
-<circle cx="556.0" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="552.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="616.7" y1="356.0" x2="616.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="616.7" y="375.0" text-anchor="middle" class="tick">5</text>
-<circle cx="616.7" cy="356.0" r="4.5" fill="#FF4D00"/>
-<rect x="613.2" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="677.3" y1="356.0" x2="677.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="677.3" y="375.0" text-anchor="middle" class="tick">6</text>
-<circle cx="677.3" cy="355.9" r="4.5" fill="#FF4D00"/>
-<rect x="673.8" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="738.0" y1="356.0" x2="738.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="738.0" y="375.0" text-anchor="middle" class="tick">7</text>
-<circle cx="738.0" cy="355.6" r="4.5" fill="#FF4D00"/>
-<rect x="734.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="798.7" y1="356.0" x2="798.7" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="798.7" y="375.0" text-anchor="middle" class="tick">8</text>
-<circle cx="798.7" cy="352.6" r="4.5" fill="#FF4D00"/>
-<rect x="795.2" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="859.3" y1="356.0" x2="859.3" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="859.3" y="375.0" text-anchor="middle" class="tick">9</text>
-<circle cx="859.3" cy="327.2" r="4.5" fill="#FF4D00"/>
-<rect x="855.8" y="352.5" width="7" height="7" fill="#0A369D"/>
-<line x1="920.0" y1="356.0" x2="920.0" y2="361.0" stroke="#111827" stroke-width="1.2"/>
-<text x="920.0" y="375.0" text-anchor="middle" class="tick">10</text>
-<circle cx="920.0" cy="83.3" r="4.5" fill="#FF4D00"/>
-<rect x="916.5" y="352.5" width="7" height="7" fill="#0A369D"/>
-<text x="910.0" y="87.3" text-anchor="end" class="val" style="fill:#FF4D00">FB: 649.3 ms</text>
-<text x="910.0" y="346.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0346 ms</text>
-<rect x="552" y="66" width="212" height="44" fill="#FFFFFF" fill-opacity="0.94" stroke="#E5E7EB"/>
-<line x1="558" y1="78" x2="578" y2="78" stroke="#FF4D00" stroke-width="3.2"/>
-<circle cx="568" cy="78" r="3.5" fill="#FF4D00"/>
-<text x="584" y="82" class="tick" style="fill:#111827">Fuerza bruta O(n!)</text>
-<line x1="558" y1="97" x2="578" y2="97" stroke="#0A369D" stroke-width="3.2"/>
-<rect x="564.5" y="93.5" width="7" height="7" fill="#0A369D"/>
-<text x="584" y="101" class="tick" style="fill:#111827">2-Aproximación O(V^2)</text>
-<path d="M544.0 62.0 V356.0 H932.0" fill="none" stroke="#111827" stroke-width="1.8"/>
-<text x="738.0" y="398" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
-<text x="496" y="209.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 496 209.0)">Tiempo promedio (ms)</text>
+<svg class="exp-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" preserveAspectRatio="xMidYMid meet" role="img">
+<style>.exp-chart text{font-family:"JetBrains Mono",Consolas,Menlo,monospace;fill:#0F172A}.exp-chart .title{font-family:"Space Grotesk","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:19px}.exp-chart .sub{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;fill:#475569;font-weight:500}.exp-chart .tick{font-size:13px;fill:#475569;font-weight:600}.exp-chart .axis-lbl{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;font-weight:700;fill:#0F172A}.exp-chart .val{font-size:13.5px;font-weight:700}.exp-chart .leg-txt{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13px;font-weight:600;fill:#0F172A}</style>
+<rect width="1120" height="440" fill="#FFFFFF"/>
+<text x="20" y="30" class="title">A. Vertex Cover — Tiempo vs n</text>
+<text x="20" y="50" class="sub">Fuerza bruta crece exponencialmente · 2-aprox casi en 0 ms</text>
+<line x1="78.0" y1="378.0" x2="528.0" y2="378.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="382.5" text-anchor="end" class="tick">0</text>
+<line x1="78.0" y1="320.3" x2="528.0" y2="320.3" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="324.8" text-anchor="end" class="tick">50</text>
+<line x1="78.0" y1="262.5" x2="528.0" y2="262.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="267.0" text-anchor="end" class="tick">100</text>
+<line x1="78.0" y1="204.8" x2="528.0" y2="204.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="209.3" text-anchor="end" class="tick">150</text>
+<line x1="78.0" y1="147.1" x2="528.0" y2="147.1" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="151.6" text-anchor="end" class="tick">200</text>
+<line x1="78.0" y1="89.3" x2="528.0" y2="89.3" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="68.0" y="93.8" text-anchor="end" class="tick">250</text>
+<polyline fill="none" stroke="#FF4D00" stroke-width="4" stroke-linejoin="round" points="94.0,378.0 153.7,378.0 213.4,377.8 273.1,377.1 332.9,375.1 392.6,366.1 452.3,322.5 512.0,106.6"/>
+<polyline fill="none" stroke="#0A369D" stroke-width="4" stroke-linejoin="round" points="94.0,378.0 153.7,378.0 213.4,378.0 273.1,378.0 332.9,378.0 392.6,378.0 452.3,378.0 512.0,378.0"/>
+<line x1="94.0" y1="378.0" x2="94.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="94.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="94.0" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="89.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="153.7" y1="378.0" x2="153.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="153.7" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="153.7" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="149.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="213.4" y1="378.0" x2="213.4" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="213.4" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="213.4" cy="377.8" r="5.5" fill="#FF4D00"/>
+<rect x="208.9" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="273.1" y1="378.0" x2="273.1" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="273.1" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="273.1" cy="377.1" r="5.5" fill="#FF4D00"/>
+<rect x="268.6" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="332.9" y1="378.0" x2="332.9" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="332.9" y="401.0" text-anchor="middle" class="tick">12</text>
+<circle cx="332.9" cy="375.1" r="5.5" fill="#FF4D00"/>
+<rect x="328.4" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="392.6" y1="378.0" x2="392.6" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="392.6" y="401.0" text-anchor="middle" class="tick">14</text>
+<circle cx="392.6" cy="366.1" r="5.5" fill="#FF4D00"/>
+<rect x="388.1" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="452.3" y1="378.0" x2="452.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="452.3" y="401.0" text-anchor="middle" class="tick">16</text>
+<circle cx="452.3" cy="322.5" r="5.5" fill="#FF4D00"/>
+<rect x="447.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="512.0" y1="378.0" x2="512.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="512.0" y="401.0" text-anchor="middle" class="tick">18</text>
+<circle cx="512.0" cy="106.6" r="5.5" fill="#FF4D00"/>
+<rect x="507.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<text x="498.0" y="111.6" text-anchor="end" class="val" style="fill:#FF4D00">FB: 235.0 ms</text>
+<text x="500.0" y="364.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0075 ms</text>
+<rect x="94" y="86" width="250" height="54" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="106" y1="103" x2="132" y2="103" stroke="#FF4D00" stroke-width="4"/>
+<circle cx="119" cy="103" r="4.5" fill="#FF4D00"/>
+<text x="140" y="107" class="leg-txt">Fuerza bruta O(2^n · E)</text>
+<line x1="106" y1="124" x2="132" y2="124" stroke="#0A369D" stroke-width="4"/>
+<rect x="115" y="120" width="8" height="8" rx="1.5" fill="#0A369D"/>
+<text x="140" y="128" class="leg-txt">2-Aproximación O(V + E)</text>
+<path d="M78.0 72.0 V378.0 H528.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="303.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="20" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 20 225.0)">Tiempo promedio (ms)</text>
+<line x1="560" y1="18" x2="560" y2="422" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="580" y="30" class="title">B. TSP Métrico — Tiempo vs n</text>
+<text x="580" y="50" class="sub">Fuerza bruta se dispara en n = 10 · 2-aprox &lt; 0.04 ms</text>
+<line x1="638.0" y1="378.0" x2="1088.0" y2="378.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="382.5" text-anchor="end" class="tick">0</text>
+<line x1="638.0" y1="314.2" x2="1088.0" y2="314.2" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="318.8" text-anchor="end" class="tick">150</text>
+<line x1="638.0" y1="250.5" x2="1088.0" y2="250.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="255.0" text-anchor="end" class="tick">300</text>
+<line x1="638.0" y1="186.8" x2="1088.0" y2="186.8" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="191.2" text-anchor="end" class="tick">450</text>
+<line x1="638.0" y1="123.0" x2="1088.0" y2="123.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="628.0" y="127.5" text-anchor="end" class="tick">600</text>
+<polyline fill="none" stroke="#FF4D00" stroke-width="4" stroke-linejoin="round" points="654.0,378.0 723.7,378.0 793.3,377.9 863.0,377.5 932.7,374.6 1002.3,348.9 1072.0,102.0"/>
+<polyline fill="none" stroke="#0A369D" stroke-width="4" stroke-linejoin="round" points="654.0,378.0 723.7,378.0 793.3,378.0 863.0,378.0 932.7,378.0 1002.3,378.0 1072.0,378.0"/>
+<line x1="654.0" y1="378.0" x2="654.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="654.0" y="401.0" text-anchor="middle" class="tick">4</text>
+<circle cx="654.0" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="649.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="723.7" y1="378.0" x2="723.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="723.7" y="401.0" text-anchor="middle" class="tick">5</text>
+<circle cx="723.7" cy="378.0" r="5.5" fill="#FF4D00"/>
+<rect x="719.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="793.3" y1="378.0" x2="793.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="793.3" y="401.0" text-anchor="middle" class="tick">6</text>
+<circle cx="793.3" cy="377.9" r="5.5" fill="#FF4D00"/>
+<rect x="788.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="863.0" y1="378.0" x2="863.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="863.0" y="401.0" text-anchor="middle" class="tick">7</text>
+<circle cx="863.0" cy="377.5" r="5.5" fill="#FF4D00"/>
+<rect x="858.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="932.7" y1="378.0" x2="932.7" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="932.7" y="401.0" text-anchor="middle" class="tick">8</text>
+<circle cx="932.7" cy="374.6" r="5.5" fill="#FF4D00"/>
+<rect x="928.2" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="1002.3" y1="378.0" x2="1002.3" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1002.3" y="401.0" text-anchor="middle" class="tick">9</text>
+<circle cx="1002.3" cy="348.9" r="5.5" fill="#FF4D00"/>
+<rect x="997.8" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<line x1="1072.0" y1="378.0" x2="1072.0" y2="384.0" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1072.0" y="401.0" text-anchor="middle" class="tick">10</text>
+<circle cx="1072.0" cy="102.0" r="5.5" fill="#FF4D00"/>
+<rect x="1067.5" y="373.5" width="9" height="9" rx="1.5" fill="#0A369D"/>
+<text x="1058.0" y="107.0" text-anchor="end" class="val" style="fill:#FF4D00">FB: 649.3 ms</text>
+<text x="1060.0" y="364.0" text-anchor="end" class="val" style="fill:#0A369D">2-Aprox: 0.0346 ms</text>
+<rect x="654" y="86" width="250" height="54" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#E2E8F0" stroke-width="1.2"/>
+<line x1="666" y1="103" x2="692" y2="103" stroke="#FF4D00" stroke-width="4"/>
+<circle cx="679" cy="103" r="4.5" fill="#FF4D00"/>
+<text x="700" y="107" class="leg-txt">Fuerza bruta O(n!)</text>
+<line x1="666" y1="124" x2="692" y2="124" stroke="#0A369D" stroke-width="4"/>
+<rect x="675" y="120" width="8" height="8" rx="1.5" fill="#0A369D"/>
+<text x="700" y="128" class="leg-txt">2-Aproximación O(V²)</text>
+<path d="M638.0 72.0 V378.0 H1088.0" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+<text x="863.0" y="426" text-anchor="middle" class="axis-lbl">Tamaño de entrada (n)</text>
+<text x="580" y="225.0" text-anchor="middle" class="axis-lbl" transform="rotate(-90 580 225.0)">Tiempo promedio (ms)</text>
 </svg>

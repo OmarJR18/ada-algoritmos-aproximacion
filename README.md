@@ -12,18 +12,19 @@ Trabajo final de **Análisis y Diseño de Algoritmos (ADA)** sobre clases de com
 
 ```text
 .
-├── vertex_cover.py             # 2-aprox O(V+E) y fuerza bruta con itertools.combinations
-├── tsp_metrico.py              # Prim O(V^2) + preorden y fuerza bruta con itertools.permutations
-├── experimentos.py             # Corre instancias pequeñas y guarda datos reales en resultados/
-├── generar_graficas.py         # Genera las 2 gráficas SVG (razón vs n y tiempo vs n)
-├── construir_presentacion.py   # Genera index.html y aproximacion_P_NP.html (16 diapositivas)
-├── demo.py                     # Demo rápida en terminal (< 1 s)
-├── index.html                  # Presentación interactiva (GitHub Pages)
-├── aproximacion_P_NP.html      # Copia autocontenida de la presentación
-├── GUION_EXPOSICION.md         # Reparto simple para 6 integrantes (12 min) + 6 preguntas clave
+├── vertex_cover.py                     # 2-aprox O(V+E) y fuerza bruta con itertools.combinations
+├── tsp_metrico.py                      # Prim O(V^2) + preorden y fuerza bruta con itertools.permutations
+├── experimentos.py                     # Corre instancias pequeñas y guarda datos reales en resultados/
+├── demo.py                             # Demo rápida en terminal (< 1 s)
+├── index.html                          # Presentación interactiva (GitHub Pages)
+├── aproximacion_P_NP.html              # Copia autocontenida de la presentación
+├── GUION_EXPOSICION.md                 # Reparto simple para 6 integrantes (12 min) + 6 preguntas clave
+├── scripts/                            # Herramientas internas de generación
+│   ├── generar_graficas.py             # Genera las 2 gráficas SVG (razón vs n y tiempo vs n)
+│   └── construir_presentacion.py       # Genera index.html y aproximacion_P_NP.html (16 diapositivas)
 ├── graficas/
-│   ├── razon_vs_n.svg          # Razón obtenida (aprox / óptimo) vs n
-│   └── tiempo_vs_n.svg         # Tiempo de ejecución (ms) vs n
+│   ├── razon_vs_n.svg                  # Razón obtenida (aprox / óptimo) vs n
+│   └── tiempo_vs_n.svg                 # Tiempo de ejecución (ms) vs n
 └── resultados/
     ├── resultados.json
     ├── vc_resultados.csv
@@ -44,8 +45,8 @@ python3 demo.py
 
 # Reproducir experimentos, gráficas y diapositivas desde cero (~6 segundos)
 python3 experimentos.py
-python3 generar_graficas.py
-python3 construir_presentacion.py
+python3 scripts/generar_graficas.py
+python3 scripts/construir_presentacion.py
 ```
 
 ---

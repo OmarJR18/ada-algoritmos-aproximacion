@@ -33,7 +33,7 @@
 - **Slide 05 (0:40):** Explicar la **2-aproximación** (3 pasos): agarro una arista cualquiera `(u, v)`, meto a **los dos** extremos en mi respuesta y borro todas las aristas que tocan a `u` o a `v`; repito hasta que no queden aristas. Mostrar en el código de Python que con un arreglo `cubierto[]` se hace en una sola pasada: **$O(V + E)$**.
 - **Slide 06 (0:45):** Hacer clic en los 5 botones de la demo:
   1. `Inicio` → grafo de 6 nodos y 7 aristas.
-  2. `1. (B,C)` → metemos B y C y se apagan 5 aristas.
+  2. `1. (B,C)` → metemos B y C y se eliminan las 6 aristas incidentes a B o C.
   3. `2. (E,F)` → solo queda `(E, F)`, metemos E y F.
   4. `2-Aprox (4)` → nos dio 4 nodos.
   5. `Óptimo (3)` → el mejor posible era `{B, C, E}` (3 nodos). Razón `4/3 = 1.33 ≤ 2`. *(Dar pase al Integrante 3).*
