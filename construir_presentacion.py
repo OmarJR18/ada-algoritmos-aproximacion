@@ -91,7 +91,7 @@ h2{{font-size:clamp(28px,4vw,54px);margin-bottom:4px}}
 .card.darkcard .tag{{color:#FF7833}}
 .slide.active .card:hover{{transform:translateY(-3px);box-shadow:10px 12px 0 rgba(17,24,39,.11)}}
 .card h3{{font-size:clamp(16px,1.5vw,21px);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:9px}}
-.card p,.card li{{font-size:clamp(13.5px,1.22vw,17px);line-height:1.52}}
+.card p,.card li{{font-size:clamp(14.5px,1.3vw,18px);line-height:1.48}}
 .card ul{{padding-left:18px}}
 .card li+li{{margin-top:6px}}
 
@@ -123,6 +123,10 @@ pre{{font-family:Consolas,Menlo,monospace;font-size:clamp(12px,1.15vw,16px);line
 
 table{{width:100%;border-collapse:collapse;font-family:Consolas,Menlo,monospace;font-size:clamp(11.5px,1.1vw,14.5px)}}
 th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
+.conclusions table{{font-size:clamp(14px,1.3vw,17px)}}
+.conclusions th,.conclusions td{{padding:9px 10px}}
+.conclusions .g3 .card p{{font-size:clamp(16px,1.45vw,19px);line-height:1.4}}
+.conclusions .tag{{font-size:13px}}
 .cream th{{background:rgba(10,54,157,.1);font-weight:800}}
 .blue th{{background:rgba(255,255,255,.12);font-weight:800}}
 
@@ -629,7 +633,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
 <div class="top bot"><span>Resultados · Fuerza Bruta vs 2-Aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 6 · Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00" data-note="Resumir las 3 conclusiones y agradecer. Si sobran 20 segundos o el profesor pide ver el programa corriendo, ejecutar python3 demo.py.">
+<section class="slide blue conclusions" data-block="Integrante 6 · Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00" data-note="Resumir las 3 conclusiones y agradecer. Si sobran 20 segundos o el profesor pide ver el programa corriendo, ejecutar python3 demo.py.">
 <div class="top"><span>Cierre</span><span class="badge">Conclusiones · Integrante 6</span></div>
 <div class="body">
 <h2>Resumen y <span class="acc">conclusiones</span></h2>
