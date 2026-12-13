@@ -573,7 +573,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
     <ul>
       <li>Fijamos la ciudad <code>0</code> como punto de partida.</li>
       <li>Generamos todas las <b>(n − 1)!</b> permutaciones de las ciudades restantes y sumamos el costo del ciclo.</li>
-      <li><b>Costo:</b> <b>O(n!)</b>. Con n = 10 ya son <b>362,880</b> recorridos; con n = 13 serían más de <b>479 millones</b>.</li>
+      <li><b>Tiempo:</b> hay <b>(n − 1)!</b> recorridos y calcular cada costo toma <b>O(n)</b>; total <b>O(n · (n − 1)!) = O(n!)</b>. Con n = 10 son <b>362,880</b> recorridos; con n = 13, más de <b>479 millones</b>.</li>
     </ul>
   </div>
   <div class="codebox">
