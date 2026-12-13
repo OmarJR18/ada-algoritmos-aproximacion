@@ -91,7 +91,7 @@ h2{{font-size:clamp(28px,4vw,54px);margin-bottom:4px}}
 .card.darkcard .tag{{color:#FF7833}}
 .slide.active .card:hover{{transform:translateY(-3px);box-shadow:10px 12px 0 rgba(17,24,39,.11)}}
 .card h3{{font-size:clamp(16px,1.5vw,21px);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:9px}}
-.card p,.card li{{font-size:clamp(13.5px,1.22vw,17px);line-height:1.52}}
+.card p,.card li{{font-size:clamp(14.5px,1.3vw,18px);line-height:1.48}}
 .card ul{{padding-left:18px}}
 .card li+li{{margin-top:6px}}
 
@@ -123,6 +123,10 @@ pre{{font-family:Consolas,Menlo,monospace;font-size:clamp(12px,1.15vw,16px);line
 
 table{{width:100%;border-collapse:collapse;font-family:Consolas,Menlo,monospace;font-size:clamp(11.5px,1.1vw,14.5px)}}
 th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
+.conclusions table{{font-size:clamp(14px,1.3vw,17px)}}
+.conclusions th,.conclusions td{{padding:9px 10px}}
+.conclusions .g3 .card p{{font-size:clamp(16px,1.45vw,19px);line-height:1.4}}
+.conclusions .tag{{font-size:13px}}
 .cream th{{background:rgba(10,54,157,.1);font-weight:800}}
 .blue th{{background:rgba(255,255,255,.12);font-weight:800}}
 
@@ -133,7 +137,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
 
 .hero{{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}}
 .giant{{font-family:'Arial Black',Impact,sans-serif;font-weight:900;font-size:clamp(54px,10.5vw,156px);line-height:.88;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;z-index:2}}
-.sculpt{{position:absolute;width:44vh;height:44vh;max-width:410px;max-height:410px;z-index:5;pointer-events:none;filter:drop-shadow(0 28px 36px rgba(0,0,0,.45))}}
+.sculpt{{position:absolute;width:44vh;height:44vh;max-width:410px;max-height:410px;z-index:1;pointer-events:none;filter:drop-shadow(0 28px 36px rgba(0,0,0,.45))}}
 .slide.active .sculpt{{animation:float 6s .35s ease-in-out infinite}}
 @keyframes float{{0%,100%{{transform:translateY(0) rotateZ(-1.5deg)}}50%{{transform:translateY(-8px) rotateZ(1.5deg)}}}}
 .caption{{position:absolute;bottom:14px;left:0;max-width:470px;font-size:14.5px;line-height:1.5;z-index:10;background:rgba(7,38,112,.86);backdrop-filter:blur(6px);padding:14px 18px;border-left:3px solid var(--accent)}}
@@ -327,7 +331,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
   <div class="card" style="margin-top:14px">
     <div class="tag">SEGUIMIENTO</div>
     <ul>
-      <li><b>Paso 1:</b> tomamos <b>(B, C)</b> → agregamos B y C, y borramos las 5 aristas que los tocan.</li>
+      <li><b>Paso 1:</b> procesamos primero <b>(B, C)</b> → agregamos B y C, y eliminamos las 6 aristas incidentes a B o C.</li>
       <li><b>Paso 2:</b> solo queda <b>(E, F)</b> → agregamos E y F.</li>
       <li><b>Resultado 2-aprox:</b> &#123;B, C, E, F&#125; (<b>4 nodos</b>).</li>
       <li><b>Óptimo real:</b> &#123;B, C, E&#125; (<b>3 nodos</b>) → razón <b>4/3 = 1.33 ≤ 2</b>.</li>
@@ -573,7 +577,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
     <ul>
       <li>Fijamos la ciudad <code>0</code> como punto de partida.</li>
       <li>Generamos todas las <b>(n − 1)!</b> permutaciones de las ciudades restantes y sumamos el costo del ciclo.</li>
-      <li><b>Costo:</b> <b>O(n!)</b>. Con n = 10 ya son <b>362,880</b> recorridos; con n = 13 serían más de <b>479 millones</b>.</li>
+      <li><b>Tiempo:</b> hay <b>(n − 1)!</b> recorridos y calcular cada costo toma <b>O(n)</b>; total <b>O(n · (n − 1)!) = O(n!)</b>. Con n = 10 son <b>362,880</b> recorridos; con n = 13, más de <b>479 millones</b>.</li>
     </ul>
   </div>
   <div class="codebox">
@@ -629,7 +633,7 @@ th,td{{border:1px solid currentColor;padding:7px 8px;text-align:center}}
 <div class="top bot"><span>Resultados · Fuerza Bruta vs 2-Aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 6 · Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00" data-note="Resumir las 3 conclusiones y agradecer. Si sobran 20 segundos o el profesor pide ver el programa corriendo, ejecutar python3 demo.py.">
+<section class="slide blue conclusions" data-block="Integrante 6 · Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00" data-note="Resumir las 3 conclusiones y agradecer. Si sobran 20 segundos o el profesor pide ver el programa corriendo, ejecutar python3 demo.py.">
 <div class="top"><span>Cierre</span><span class="badge">Conclusiones · Integrante 6</span></div>
 <div class="body">
 <h2>Resumen y <span class="acc">conclusiones</span></h2>
@@ -728,7 +732,7 @@ document.addEventListener('click', e => {{
 show(0);
 
 // Demo interactiva 1: Vertex Cover
-const E = ['e-ab','e-ac','e-bc','e-bd','e-be','e-cd','e-ef'];
+const E = ['e-bc','e-ab','e-ac','e-bd','e-be','e-cd','e-ef'];
 const N = ['a','b','c','d','e','f'];
 const dim = 'rgba(255,255,255,.12)', norm = 'rgba(255,255,255,.42)';
 function setE(ids, c, w) {{
@@ -739,7 +743,7 @@ function setN(ids, c) {{
 }}
 const vcText = [
   'Grafo original: 6 nodos, 7 aristas',
-  'Paso 1: elegimos (B, C) → C = {{B, C}} y borramos 5 aristas que los tocan',
+  'Paso 1: procesamos primero (B, C) → C = {{B, C}} y eliminamos las 6 aristas incidentes a B o C',
   'Paso 2: solo queda (E, F) → C = {{B, C, E, F}} y ya no quedan aristas',
   '2-Aproximación: |C| = 4 nodos (razón 4/3 = 1.33 ≤ 2)',
   'Óptimo exacto: C* = {{B, C, E}} (3 nodos cubren las 7 aristas)'
