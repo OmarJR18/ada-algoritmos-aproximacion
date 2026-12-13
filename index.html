@@ -6,7 +6,7 @@
 <title>Algoritmos de Aproximación: Vertex Cover y TSP Métrico</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <style>
@@ -14,6 +14,7 @@
   --cobalt:#0A369D;--dark:#06205E;--cream:#F6F4EC;--ink:#0F172A;--muted:#475569;
   --accent:#FF4D00;--accent-soft:#FF7833;--teal:#0D9488;
   --gl:rgba(255,255,255,.09);--gd:rgba(15,23,42,.07);
+  --font-title:'Anton',Impact,sans-serif;
   --font-display:'Space Grotesk','Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
@@ -68,8 +69,8 @@ body{font-family:var(--font-sans);background:#050B1C;overflow:hidden;user-select
   min-height:0;gap:clamp(14px,1.9vh,22px);padding:clamp(10px,1.6vh,18px) 0 2px
 }
 
-h1,h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;line-height:1.06}
-h2{font-size:clamp(32px,4vw,56px);flex-shrink:0}
+h1,h2{font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1.02}
+h2{font-size:clamp(34px,4.2vw,60px);flex-shrink:0}
 .acc{color:var(--accent)}.blue .acc{color:var(--accent-soft)}
 .lead{font-size:clamp(18px,1.8vw,25px);line-height:1.45;opacity:.95;max-width:none}
 .small{font-size:clamp(14.5px,1.3vw,18.5px);line-height:1.46;opacity:.92}
@@ -77,9 +78,22 @@ h2{font-size:clamp(32px,4vw,56px);flex-shrink:0}
 /* Grillas expandidas a toda la diapositiva */
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}
 .g2c{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}
+.g2w{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(18px,2.2vw,30px);flex:1;min-height:0;align-items:stretch}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.9vw,26px);flex:1;min-height:0;align-items:stretch}
 .col-stack{display:flex;flex-direction:column;gap:clamp(12px,1.6vh,18px);min-height:0}
 .col-stack .card{flex:1}
+.map-stack .card{padding:clamp(14px,1.6vh,20px) clamp(18px,2vw,24px);justify-content:center;gap:6px}
+.map-stack .card p{font-size:clamp(15px,1.35vw,19.5px);line-height:1.42}
+.glossary{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;
+  margin-top:4px
+}
+.g-item{
+  background:rgba(255,255,255,.07);border-left:3px solid #93C5FD;
+  padding:7px 10px;border-radius:0 7px 7px 0;
+  font-size:clamp(13.5px,1.18vw,17px);line-height:1.35
+}
+.g-item.wide{grid-column:1 / -1;border-left-color:var(--accent-soft);background:rgba(255,120,51,.11)}
 
 .card{
   border-radius:var(--radius);
@@ -273,32 +287,44 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;
   box-shadow:0 6px 18px rgba(15,23,42,.05)
 }
-.kbox .knum{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,2.6vw,38px);line-height:1;color:var(--accent);white-space:nowrap}
+.kbox .knum{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:clamp(26px,2.8vw,40px);line-height:1;color:var(--accent);white-space:nowrap}
 .kbox .ktxt{font-family:var(--font-sans);font-size:clamp(13px,1.15vw,17px);font-weight:600;color:var(--muted);text-align:right;line-height:1.25}
 
-/* Portada */
+/* Portada y Separadores */
 .hero{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .giant{
-  font-family:var(--font-display);font-weight:700;
-  font-size:clamp(62px,10.8vw,168px);line-height:.92;letter-spacing:-.04em;
-  text-transform:uppercase;white-space:nowrap;z-index:2;
-  text-shadow:0 12px 36px rgba(4,18,58,.45)
+  font-family:var(--font-title);font-weight:400;
+  font-size:clamp(64px,10.5vw,160px);line-height:.9;letter-spacing:.015em;
+  text-transform:uppercase;white-space:nowrap;z-index:2;text-align:center;
+  margin-bottom:7vh;text-shadow:0 12px 36px rgba(4,18,58,.42)
 }
+.cream .giant{text-shadow:0 10px 28px rgba(15,23,42,.1)}
+.giant.sec-title{font-size:clamp(70px,12.2vw,184px)}
+.giant-left,.giant-right{display:block;white-space:nowrap}
+.giant-left{transform:translateX(-4.5vw)}
+.giant-right{transform:translateX(4.5vw)}
 .sculpt{
-  position:absolute;width:52vh;height:52vh;max-width:500px;max-height:500px;
-  z-index:1;opacity:.88;pointer-events:none;
-  filter:drop-shadow(0 28px 40px rgba(0,0,0,.4))
+  position:absolute;width:48vh;height:48vh;max-width:450px;max-height:450px;
+  margin-bottom:7vh;z-index:1;opacity:.85;pointer-events:none;
+  filter:drop-shadow(0 28px 40px rgba(0,0,0,.38))
 }
+.cream .sculpt{filter:drop-shadow(0 20px 28px rgba(15,23,42,.18))}
 .slide.active .sculpt{animation:float 6s .35s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotateZ(-1.5deg)}50%{transform:translateY(-9px) rotateZ(1.5deg)}}
 .caption{
-  position:absolute;bottom:14px;left:0;max-width:min(620px,58vw);
-  font-size:clamp(16px,1.5vw,22px);line-height:1.48;z-index:10;
+  position:absolute;bottom:14px;left:0;max-width:min(640px,58vw);
+  font-size:clamp(16px,1.48vw,21.5px);line-height:1.48;z-index:10;
   background:rgba(6,32,94,.86);backdrop-filter:blur(8px);
   padding:18px 24px;border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0
 }
-.kpi{position:absolute;bottom:14px;right:0;text-align:right;z-index:10}
-.kpi .num{font-family:var(--font-display);font-weight:700;font-size:clamp(42px,5vw,68px);line-height:1}
+.cream .caption{
+  background:rgba(255,255,255,.94);color:var(--ink);
+  border:1.5px solid rgba(15,23,42,.16);border-left:4px solid var(--accent);
+  box-shadow:0 10px 26px rgba(15,23,42,.08)
+}
+.kpi{position:absolute;bottom:14px;right:0;text-align:right;z-index:10;display:flex;gap:30px}
+.kpi .num{font-family:var(--font-title);font-weight:400;letter-spacing:.02em;font-size:clamp(42px,5vw,66px);line-height:1}
+.cream .kpi .num{color:var(--cobalt)}
 .kl{font-family:var(--font-mono);font-size:clamp(12px,1.05vw,15px);letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:6px}
 
 .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .3s;z-index:60}
@@ -328,7 +354,7 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 <section class="slide blue active" data-block="Integrante 1 · Fundamentos" data-title="Portada" data-time="0:00–0:30" data-note="Saludar, presentar el tema y explicar en una frase qué haremos: ver dos problemas difíciles (Vertex Cover y TSP métrico) y algoritmos rápidos que garantizan no pasar del doble del óptimo.">
 <div class="top"><span>Análisis y Diseño de Algoritmos · Clases P y NP</span><span class="badge">2-Aproximación</span></div>
 <div class="hero">
-<div class="giant">Aproximación</div>
+<div class="giant"><span class="giant-left">Algoritmos de</span><span class="giant-right">Aproximación</span></div>
 <svg class="sculpt" viewBox="0 0 400 400" fill="none">
 <defs>
 <radialGradient id="sw" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#D8E2F3"/><stop offset="100%" stop-color="#6B84B8"/></radialGradient>
@@ -355,44 +381,65 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 <div class="top bot"><span>Teclas: ←/→ avanzar · G índice · N notas · F pantalla completa</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 1 · Fundamentos" data-title="Clases P, NP y NP-completo" data-time="0:30–1:15" data-note="Explicar sencillo: P se resuelve rápido (ordenar, MST), NP se verifica rápido, y NP-completo son los más difíciles de NP (como Vertex Cover y TSP).">
-<div class="top"><span>Fundamentos</span><span class="pill">Integrante 1</span></div>
+<section class="slide cream" data-block="Integrante 1 · Fundamentos" data-title="Mapa de Complejidad: P vs. NP" data-time="0:30–1:15" data-note="Explicar con el diagrama y las 3 tarjetas: P se resuelve rápido (ordenar, camino mínimo, MST), NP se verifica rápido (como un Sudoku; sigue abierto si P=NP), y NP-completo son los más difíciles de NP en decisión (si uno tuviera solución rápida, P=NP).">
+<div class="top"><span>Fundamentos · Asumiendo P ≠ NP</span><span class="pill">Integrante 1</span></div>
 <div class="body">
-<h2>Clases <span class="acc">P, NP y NP-completo</span></h2>
-<div class="g3">
-  <div class="card">
-    <div class="card-head"><span class="tag">Clase P</span><span class="step-num">01</span></div>
-    <div class="card-main">
-      <h3>Fáciles de resolver</h3>
-      <p>Problemas que se resuelven en <b>tiempo polinomial</b> <span class="tex-inline" data-tex="O(n^k)"><math><mi>O</mi><mo>(</mo><msup><mi>n</mi><mi>k</mi></msup><mo>)</mo></math></span>.</p>
-      <ul>
-        <li>Ordenar una lista</li>
-        <li>Camino mínimo</li>
-        <li><b>Árbol de expansión mínima (MST)</b></li>
-      </ul>
-      <div class="callout"><b>En práctica:</b> incluso con miles de datos responden en milisegundos. Usaremos el <b>MST</b> como base para aproximar TSP.</div>
-    </div>
-    <div class="card-foot"><b>Clave:</b> escalan bien para entradas grandes.</div>
+<h2>Mapa de complejidad: <span class="acc">P vs. NP</span></h2>
+<div class="g2w">
+  <div class="stage">
+    <div class="lbl">Relación exacta de clases · NP-completo = NP ∩ NP-difícil</div>
+    <svg viewBox="0 0 560 325" preserveAspectRatio="xMidYMid meet" role="img">
+      <defs>
+        <clipPath id="clip-np-region">
+          <ellipse cx="205" cy="186" rx="178" ry="120"/>
+        </clipPath>
+        <pattern id="hatch-npc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#FF4D00" stroke-width="2" stroke-opacity="0.35"/>
+        </pattern>
+      </defs>
+      <ellipse cx="205" cy="186" rx="178" ry="120" fill="rgba(10,54,157,0.08)"/>
+      <ellipse cx="362" cy="122" rx="172" ry="104" fill="rgba(15,23,42,0.05)"/>
+      <g clip-path="url(#clip-np-region)">
+        <ellipse cx="362" cy="122" rx="172" ry="104" fill="rgba(255,77,0,0.2)"/>
+        <ellipse cx="362" cy="122" rx="172" ry="104" fill="url(#hatch-npc)"/>
+      </g>
+      <ellipse cx="205" cy="186" rx="178" ry="120" fill="none" stroke="#0A369D" stroke-width="2.8"/>
+      <ellipse cx="362" cy="122" rx="172" ry="104" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-dasharray="7 4"/>
+      <g clip-path="url(#clip-np-region)">
+        <ellipse cx="362" cy="122" rx="172" ry="104" fill="none" stroke="#FF4D00" stroke-width="3.2"/>
+      </g>
+      <ellipse cx="166" cy="248" rx="90" ry="40" fill="#0A369D" stroke="#06205E" stroke-width="2"/>
+
+      <text x="58" y="132" font-family="JetBrains Mono,monospace" font-size="17" font-weight="700" fill="#0A369D">NP</text>
+      <text x="58" y="150" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#475569">Verificable en</text>
+      <text x="58" y="165" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#475569">tiempo polinomial</text>
+
+      <text x="456" y="84" font-family="JetBrains Mono,monospace" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="middle">NP-DIFÍCIL</text>
+      <text x="456" y="102" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">Optimización:</text>
+      <text x="456" y="117" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">mín VC, mín TSP</text>
+
+      <rect x="212" y="116" width="144" height="58" rx="6" fill="rgba(255,255,255,0.96)" stroke="#FF4D00" stroke-width="1.8"/>
+      <text x="284" y="135" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="700" fill="#FF4D00" text-anchor="middle">NP-COMPLETO</text>
+      <text x="284" y="151" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="middle">NP ∩ NP-DIFÍCIL</text>
+      <text x="284" y="166" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle">VC y TSP (decisión)</text>
+
+      <text x="166" y="244" font-family="JetBrains Mono,monospace" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">P · O(nᵏ)</text>
+      <text x="166" y="262" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#E2E8F0" text-anchor="middle">Ordenar, MST (Prim)</text>
+    </svg>
   </div>
-  <div class="card">
-    <div class="card-head"><span class="tag">Clase NP</span><span class="step-num">02</span></div>
-    <div class="card-main">
-      <h3>Fáciles de verificar</h3>
-      <p>Si alguien propone una solución, podemos comprobar si es válida en <b>tiempo polinomial</b>.</p>
-      <p>Todo problema de <span class="tex-inline" data-tex="\text{P}"><math><mi mathvariant="normal">P</mi></math></span> está en <span class="tex-inline" data-tex="\text{NP}"><math><mi mathvariant="normal">NP</mi></math></span>, pero sigue abierto si <span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>.</p>
-      <div class="callout"><b>Analogía (Sudoku):</b> resolver un Sudoku gigante puede tardar horas, pero comprobar si una solución llena es válida toma segundos.</div>
+  <div class="col-stack map-stack">
+    <div class="card">
+      <div class="card-head"><span class="tag">Clase P · Fáciles de resolver</span><span class="step-num">01</span></div>
+      <p>Se resuelven en tiempo polinomial <span class="tex-inline" data-tex="O(n^k)"><math><mi>O</mi><mo>(</mo><msup><mi>n</mi><mi>k</mi></msup><mo>)</mo></math></span>: ordenar, camino mínimo y <b>MST (Prim)</b>. Responden en milisegundos incluso con miles de datos; el MST será nuestra base para TSP.</p>
     </div>
-    <div class="card-foot"><span class="tex-inline" data-tex="\text{P} \subseteq \text{NP}"><math><mi mathvariant="normal">P</mi><mo>⊆</mo><mi mathvariant="normal">NP</mi></math></span></div>
-  </div>
-  <div class="card darkcard">
-    <div class="card-head"><span class="tag">NP-completo</span><span class="step-num">03</span></div>
-    <div class="card-main">
-      <h3>Los más difíciles de NP</h3>
-      <p>No se conoce ningún algoritmo polinomial para resolverlos de forma exacta.</p>
-      <p><b>Nuestros casos:</b> Vertex Cover y TSP (en decisión son NP-completos; buscar el mínimo es NP-difícil).</p>
-      <div class="callout"><b>Impacto:</b> si se hallara un algoritmo rápido para uno solo, todos los problemas de NP se volverían fáciles (<span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>).</div>
+    <div class="card">
+      <div class="card-head"><span class="tag">Clase NP · Fáciles de verificar</span><span class="step-num">02</span></div>
+      <p><b>Analogía (Sudoku):</b> resolverlo cuesta mucho, pero comprobar una solución propuesta toma tiempo polinomial. Todo <span class="tex-inline" data-tex="\text{P} \subseteq \text{NP}"><math><mi mathvariant="normal">P</mi><mo>⊆</mo><mi mathvariant="normal">NP</mi></math></span>, pero sigue abierto si <span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>.</p>
     </div>
-    <div class="card-foot" style="color:var(--accent-soft)"><b>Meta:</b> aproximar en tiempo polinomial.</div>
+    <div class="card darkcard">
+      <div class="card-head"><span class="tag">NP-completo y NP-difícil</span><span class="step-num">03</span></div>
+      <p>Los más difíciles de NP en decisión (<b>VC y TSP</b>); hallar el mínimo exacto es <b>NP-difícil</b>. Si uno solo tuviera algoritmo rápido, todo NP sería fácil (<span class="tex-inline" data-tex="\text{P} = \text{NP}"><math><mi mathvariant="normal">P</mi><mo>=</mo><mi mathvariant="normal">NP</mi></math></span>).</p>
+    </div>
   </div>
 </div>
 </div>
@@ -432,32 +479,66 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 <div class="top bot"><span>Fundamentos · Factor de aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 2 (Slides 04 - 06) ==================== -->
+<!-- ==================== INTEGRANTE 2 (Slides 04 - 07) ==================== -->
 
-<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Problema Vertex Cover" data-time="2:00–2:35" data-note="Explicar el problema con la analogía de cámaras en cruces de pasillos o monitores en routers: queremos cubrir todas las aristas usando la menor cantidad posible de vértices.">
+<section class="slide cream" data-block="Integrante 2 · Vertex Cover" data-title="Sección: Vertex Cover" data-time="2:00–2:10" data-note="Transición rápida (10 segundos) para anunciar el primer problema: Vertex Cover, destacando el salto de O(2^n · E) en fuerza bruta a O(V + E) con la 2-aproximación.">
+<div class="top"><span>Problema 01 · Vertex Cover</span><span class="pill hot">Integrante 2</span></div>
+<div class="hero">
+<div class="giant sec-title"><span class="giant-left">Vertex</span><span class="giant-right">Cover</span></div>
+<svg class="sculpt" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+  <g stroke="#0F172A" stroke-width="5" stroke-opacity="0.72">
+    <line x1="90" y1="95" x2="220" y2="65"/><line x1="90" y1="95" x2="115" y2="275"/>
+    <line x1="220" y1="65" x2="115" y2="275"/><line x1="220" y1="65" x2="310" y2="165"/>
+    <line x1="115" y1="275" x2="265" y2="305"/><line x1="310" y1="165" x2="265" y2="305"/>
+    <line x1="220" y1="65" x2="265" y2="305"/>
+  </g>
+  <line x1="220" y1="65" x2="115" y2="275" stroke="#FF4D00" stroke-width="7"/>
+  <line x1="310" y1="165" x2="265" y2="305" stroke="#FF4D00" stroke-width="7"/>
+  <circle cx="90" cy="95" r="22" fill="#F6F4EC" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="220" cy="65" r="26" fill="#FF4D00" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="115" cy="275" r="26" fill="#FF4D00" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="310" cy="165" r="24" fill="#0A369D" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="265" cy="305" r="24" fill="#0A369D" stroke="#0F172A" stroke-width="4"/>
+</svg>
+<div class="caption"><strong>COBERTURA MÍNIMA DE VÉRTICES</strong><br>Elegir el menor grupo de nodos que toque todas las aristas de <span class="tex-inline" data-tex="G = (V, E)"><math><mi>G</mi><mo>=</mo><mo>(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo>)</mo></math></span> con garantía <span class="acc tex-inline" data-tex="|C| \le 2\,|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>.</div>
+<div class="kpi">
+  <div><div class="num">O(V+E)</div><div class="kl">2-Aproximación</div></div>
+  <div><div class="num">O(2ⁿ·E)</div><div class="kl">Fuerza bruta</div></div>
+</div>
+</div>
+<div class="top bot"><span>Vertex Cover · Bloque 1</span><span class="counter navhint"></span></div>
+</section>
+
+<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Problema Vertex Cover" data-time="2:10–2:40" data-note="Explicar el problema con la analogía de cámaras en cruces de pasillos o monitores en routers: queremos cubrir todas las aristas usando la menor cantidad posible de vértices.">
 <div class="top"><span>Vertex Cover</span><span class="pill">Integrante 2</span></div>
 <div class="body">
 <h2>Problema <span class="acc">Vertex Cover</span></h2>
 <div class="g2">
   <div class="card">
-    <div class="card-head"><span class="tag">Definición</span><span class="step-num">01</span></div>
+    <div class="card-head"><span class="tag">Definición y notación</span><span class="step-num">01</span></div>
     <div class="card-main">
       <h3>Cobertura mínima de vértices</h3>
-      <p>Dado un grafo <span class="tex-inline" data-tex="G = (V, E)"><math><mi>G</mi><mo>=</mo><mo>(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo>)</mo></math></span>, elegir el subconjunto más pequeño <span class="tex-inline" data-tex="C \subseteq V"><math><mi>C</mi><mo>⊆</mo><mi>V</mi></math></span> tal que toda arista tenga al menos un extremo en <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span>:</p>
       <div class="formula tex-display" data-tex="\forall (u, v) \in E :\; u \in C \;\lor\; v \in C"><math display="block"><mo>∀</mo><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>∈</mo><mi>E</mi><mo>:</mo><mi>u</mi><mo>∈</mo><mi>C</mi><mo>∨</mo><mi>v</mi><mo>∈</mo><mi>C</mi></math></div>
-      <div class="callout"><b>Por qué está en NP:</b> dada una propuesta <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span>, basta revisar cada arista una vez en <span class="tex-inline" data-tex="O(E)"><math><mi>O</mi><mo>(</mo><mi>E</mi><mo>)</mo></math></span> para validar si cubre todo el grafo.</div>
+      <div class="glossary">
+        <div class="g-item"><b><span class="tex-inline" data-tex="V"><math><mi>V</mi></math></span>:</b> conjunto de vértices del grafo.</div>
+        <div class="g-item"><b><span class="tex-inline" data-tex="E"><math><mi>E</mi></math></span>:</b> aristas <span class="tex-inline" data-tex="(u, v)"><math><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo></math></span> entre dos vértices.</div>
+        <div class="g-item"><b><span class="tex-inline" data-tex="E'"><math><msup><mi>E</mi><mo>′</mo></msup></math></span>:</b> aristas aún sin cubrir en el bucle.</div>
+        <div class="g-item"><b><span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span> (<span class="tex-inline" data-tex="|C|"><math><mo>|</mo><mi>C</mi><mo>|</mo></math></span>):</b> cobertura construida y su tamaño.</div>
+        <div class="g-item wide"><b><span class="tex-inline" data-tex="k = |A|"><math><mi>k</mi><mo>=</mo><mo>|</mo><mi>A</mi><mo>|</mo></math></span>:</b> número de aristas elegidas (= iteraciones del bucle).</div>
+        <div class="g-item wide"><b>Óptimo (<span class="tex-inline" data-tex="|C^*|"><math><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>):</b> cobertura mínima posible. En grafos grandes es NP-difícil (el 2-aprox no la calcula; solo la hallamos por fuerza bruta en instancias pequeñas para medir la razón).</div>
+      </div>
     </div>
-    <div class="card-foot">Objetivo: minimizar <span class="tex-inline" data-tex="|C|"><math><mo>|</mo><mi>C</mi><mo>|</mo></math></span>.</div>
   </div>
   <div class="card">
     <div class="card-head"><span class="tag">Ejemplo intuitivo</span><span class="step-num">02</span></div>
     <div class="card-main">
       <h3>Vigilar todos los enlaces</h3>
       <ul>
-        <li>Imagina un museo donde los <b>vértices</b> son cruces y las <b>aristas</b> son pasillos.</li>
-        <li>Queremos poner la menor cantidad de cámaras en cruces para vigilar <b>todos</b> los pasillos.</li>
+        <li>Imagina un museo donde los <b>vértices (<span class="tex-inline" data-tex="V"><math><mi>V</mi></math></span>)</b> son cruces y las <b>aristas (<span class="tex-inline" data-tex="E"><math><mi>E</mi></math></span>)</b> son pasillos.</li>
+        <li>Queremos poner la menor cantidad de cámaras (<span class="tex-inline" data-tex="|C|"><math><mo>|</mo><mi>C</mi><mo>|</mo></math></span>) en cruces para vigilar <b>todos</b> los pasillos.</li>
+        <li><b>Uso en redes:</b> instalar monitores de tráfico en la menor cantidad de <i>routers</i> para supervisar todos los enlaces.</li>
       </ul>
-      <div class="callout"><b>Uso en redes:</b> instalar monitores de tráfico en la menor cantidad posible de <i>routers</i> para supervisar todos los enlaces entre servidores.</div>
+      <div class="callout"><b>Por qué está en NP:</b> dada una propuesta <span class="tex-inline" data-tex="C"><math><mi>C</mi></math></span>, basta revisar cada arista una vez en <span class="tex-inline" data-tex="O(E)"><math><mi>O</mi><mo>(</mo><mi>E</mi><mo>)</mo></math></span> para verificar si cubre todo el grafo.</div>
     </div>
     <div class="card-foot">Hallar el mínimo es difícil, pero aproximarlo cuesta <span class="tex-inline" data-tex="O(V+E)"><math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math></span>.</div>
   </div>
@@ -572,7 +653,7 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 <div class="top"><span>Vertex Cover · Demostración</span><span class="pill">Integrante 3</span></div>
 <div class="body">
 <h2>¿Por qué <span class="acc tex-inline" data-tex="|C| \le 2\,|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>?</h2>
-<div class="formula tex-display" data-tex="|C| = 2\,|A| \le 2\,|C^*| \quad\Longrightarrow\quad \frac{|C|}{|C^*|} \le 2"><math display="block"><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>⟹</mo><mfrac><mrow><mo>|</mo><mi>C</mi><mo>|</mo></mrow><mrow><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
+<div class="formula tex-display" data-tex="|C| = 2k = 2\,|A| \le 2\,|C^*| \quad\Longrightarrow\quad \frac{|C|}{|C^*|} \le 2"><math display="block"><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mi>k</mi><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>⟹</mo><mfrac><mrow><mo>|</mo><mi>C</mi><mo>|</mo></mrow><mrow><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
 <div class="g3">
   <div class="card">
     <div class="card-head"><span class="tag">Paso 1 · Aristas separadas</span><span class="step-num">01</span></div>
@@ -652,9 +733,36 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 <div class="top bot"><span>Vertex Cover · Comparación exacta</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 4 (Slides 09 - 11) ==================== -->
+<!-- ==================== INTEGRANTE 4 (Slides 10 - 13) ==================== -->
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Problema TSP Métrico" data-time="5:50–6:30" data-note="Presentar el problema del viajante (visitar todas las ciudades y volver al inicio gastando lo mínimo) y explicar la desigualdad triangular con la frase intuitiva: ir directo nunca es más largo que dar un rodeo.">
+<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Sección: TSP Métrico" data-time="5:50–6:00" data-note="Transición rápida (10 segundos) para anunciar el segundo problema: TSP Métrico, destacando el salto de O(n!) en fuerza bruta a O(V²) usando Prim + preorden.">
+<div class="top"><span>Problema 02 · TSP Métrico</span><span class="pill hot">Integrante 4</span></div>
+<div class="hero">
+<div class="giant sec-title"><span class="giant-left">TSP</span><span class="giant-right">Métrico</span></div>
+<svg class="sculpt" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+  <g stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="2.5">
+    <line x1="200" y1="55" x2="80" y2="155"/><line x1="200" y1="55" x2="325" y2="145"/>
+    <line x1="200" y1="55" x2="125" y2="320"/><line x1="200" y1="55" x2="295" y2="310"/>
+    <line x1="80" y1="155" x2="325" y2="145"/><line x1="80" y1="155" x2="295" y2="310"/>
+    <line x1="325" y1="145" x2="125" y2="320"/>
+  </g>
+  <polygon points="200,55 325,145 295,310 125,320 80,155" fill="rgba(255,77,0,0.16)" stroke="#FF7833" stroke-width="6"/>
+  <circle cx="200" cy="55" r="22" fill="#FF4D00" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="325" cy="145" r="19" fill="#06205E" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="295" cy="310" r="19" fill="#06205E" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="125" cy="320" r="19" fill="#06205E" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="80" cy="155" r="19" fill="#06205E" stroke="#FFFFFF" stroke-width="4"/>
+</svg>
+<div class="caption"><strong>PROBLEMA DEL VIAJANTE MÉTRICO</strong><br>Visitar todas las ciudades una sola vez y regresar al inicio con mínimo costo bajo desigualdad triangular (<span class="acc tex-inline" data-tex="c(H) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span>).</div>
+<div class="kpi">
+  <div><div class="num">O(V²)</div><div class="kl">MST + Preorden</div></div>
+  <div><div class="num">O(n!)</div><div class="kl">Fuerza bruta</div></div>
+</div>
+</div>
+<div class="top bot"><span>TSP Métrico · Bloque 2</span><span class="counter navhint"></span></div>
+</section>
+
+<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Problema TSP Métrico" data-time="6:00–6:35" data-note="Presentar el problema del viajante (visitar todas las ciudades y volver al inicio gastando lo mínimo) y explicar la desigualdad triangular con la frase intuitiva: ir directo nunca es más largo que dar un rodeo.">
 <div class="top"><span>TSP Métrico</span><span class="pill">Integrante 4</span></div>
 <div class="body">
 <h2>Problema <span class="acc">TSP Métrico</span></h2>
@@ -1209,7 +1317,7 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:clamp(9px,1.3vh,15px) 14px;
 
 <div class="overview" id="overview">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:12px">
-    <strong style="font-family:var(--font-display);font-size:26px">Índice de diapositivas (16 slides · 6 integrantes)</strong>
+    <strong style="font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:28px">Índice de diapositivas (18 slides · 6 integrantes)</strong>
     <button class="btn" id="closeOv">Cerrar (G / Esc)</button>
   </div>
   <div class="ov-grid" id="ovGrid"></div>
