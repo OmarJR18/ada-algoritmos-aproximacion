@@ -325,13 +325,6 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 
 .bar{position:absolute;left:0;bottom:0;height:5px;background:var(--accent);transition:width .3s;z-index:60}
 .navhint{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
-.notes-drawer{
-  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(940px,92vw);
-  background:rgba(15,23,42,.96);color:#F8FAFC;border:2px solid var(--accent);border-radius:var(--radius);
-  padding:16px 22px;z-index:80;display:none;font-size:15px;line-height:1.5;box-shadow:0 20px 44px rgba(0,0,0,.45)
-}
-.notes-drawer.open{display:block}
-.notes-head{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px}
 .overview{position:fixed;inset:0;background:rgba(5,12,32,.95);z-index:90;display:none;padding:28px 44px;overflow-y:auto;color:#fff}
 .overview.open{display:block}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
@@ -345,9 +338,9 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <body>
 <div class="deck" id="deck">
 
-<!-- ==================== INTEGRANTE 1 (Slides 01 - 03) ==================== -->
+<!-- ==================== FUNDAMENTOS (Slides 01 - 03) ==================== -->
 
-<section class="slide blue active" data-block="Integrante 1 · Fundamentos" data-title="Portada" data-time="0:00–0:30" data-note="Saludar, presentar el tema y explicar en una frase qué haremos: ver dos problemas difíciles (Vertex Cover y TSP métrico) y algoritmos rápidos que garantizan no pasar del doble del óptimo.">
+<section class="slide blue active" data-block="Fundamentos" data-title="Portada" data-time="0:00–0:30">
 <div class="top"><span>Análisis y Diseño de Algoritmos · Clases P y NP</span><span class="badge">2-Aproximación</span></div>
 <div class="hero">
 <div class="giant"><span class="giant-left">Algoritmos de</span><span class="giant-right">Aproximación</span></div>
@@ -374,11 +367,11 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="caption"><strong>Vertex Cover &amp; TSP Métrico</strong><br>Algoritmos polinomiales para problemas NP-completos con garantía de no superar el doble del óptimo (<span class="acc tex-inline" data-tex="\rho \le 2"><math><mi>ρ</mi><mo>≤</mo><mn>2</mn></math></span>).</div>
 <div class="kpi"><div class="num">≤ 2.0×</div><div class="kl">Factor de aproximación</div></div>
 </div>
-<div class="top bot"><span>Teclas: ←/→ avanzar · G índice · N notas · F pantalla completa</span><span class="counter navhint"></span></div>
+<div class="top bot"><span>Teclas: ←/→ avanzar · G índice · F pantalla completa</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 1 · Fundamentos" data-title="Mapa de Complejidad: P vs. NP" data-time="0:30–1:15" data-note="Explicar con el diagrama y las 3 tarjetas: P se resuelve rápido (ordenar, camino mínimo, MST), NP se verifica rápido (como un Sudoku; sigue abierto si P=NP), y NP-completo son los más difíciles de NP en decisión (si uno tuviera solución rápida, P=NP).">
-<div class="top"><span>Fundamentos · Asumiendo P ≠ NP</span><span class="pill">Integrante 1</span></div>
+<section class="slide cream" data-block="Fundamentos" data-title="Mapa de Complejidad: P vs. NP" data-time="0:30–1:15">
+<div class="top"><span>Fundamentos · Asumiendo P ≠ NP</span></div>
 <div class="body">
 <h2>Mapa de complejidad: <span class="acc">P vs. NP</span></h2>
 <div class="g2w">
@@ -442,8 +435,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Fundamentos · P y NP</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 1 · Fundamentos" data-title="¿Por qué usar algoritmos de aproximación?" data-time="1:15–2:00" data-note="Contrastar fuerza bruta (exacta pero lentísima) contra aproximación (rápida y con garantía matemática <= 2 veces el óptimo). Pasar la palabra al Integrante 2.">
-<div class="top"><span>Fundamentos</span><span class="pill">Integrante 1</span></div>
+<section class="slide blue" data-block="Fundamentos" data-title="¿Por qué usar algoritmos de aproximación?" data-time="1:15–2:00">
+<div class="top"><span>Fundamentos</span></div>
 <div class="body">
 <h2>¿Por qué <span class="acc">aproximar</span>?</h2>
 <div class="g2">
@@ -475,10 +468,10 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Fundamentos · Factor de aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 2 (Slides 04 - 07) ==================== -->
+<!-- ==================== VERTEX COVER (Slides 04 - 07) ==================== -->
 
-<section class="slide cream" data-block="Integrante 2 · Vertex Cover" data-title="Sección: Vertex Cover" data-time="2:00–2:10" data-note="Transición rápida (10 segundos) para anunciar el primer problema: Vertex Cover, destacando el salto de O(2^n · E) en fuerza bruta a O(V + E) con la 2-aproximación.">
-<div class="top"><span>Problema 01 · Vertex Cover</span><span class="pill hot">Integrante 2</span></div>
+<section class="slide cream" data-block="Vertex Cover" data-title="Sección: Vertex Cover" data-time="2:00–2:10">
+<div class="top"><span>Problema 01 · Vertex Cover</span></div>
 <div class="hero">
 <div class="giant sec-title"><span class="giant-left">Vertex</span><span class="giant-right">Cover</span></div>
 <svg class="sculpt" viewBox="0 0 400 400" fill="none" aria-hidden="true">
@@ -505,8 +498,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · Bloque 1</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Problema Vertex Cover" data-time="2:10–2:40" data-note="Explicar el problema con la analogía de cámaras en cruces de pasillos o monitores en routers: queremos cubrir todas las aristas usando la menor cantidad posible de vértices.">
-<div class="top"><span>Vertex Cover</span><span class="pill">Integrante 2</span></div>
+<section class="slide blue" data-block="Vertex Cover" data-title="Problema Vertex Cover" data-time="2:10–2:40">
+<div class="top"><span>Vertex Cover</span></div>
 <div class="body">
 <h2>Problema <span class="acc">Vertex Cover</span></h2>
 <div class="g2">
@@ -543,8 +536,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · Definición</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Algoritmo 2-aproximado de Vertex Cover" data-time="2:35–3:15" data-note="Explicar el algoritmo a la izquierda y luego usar los botones Paso ▶ dentro del bloque de código derecho para hacer un seguimiento en vivo sobre el grafo de 6 nodos.">
-<div class="top"><span>Vertex Cover</span><span class="pill">Integrante 2</span></div>
+<section class="slide blue" data-block="Vertex Cover" data-title="Algoritmo 2-aproximado de Vertex Cover" data-time="2:35–3:15">
+<div class="top"><span>Vertex Cover</span></div>
 <div class="body">
 <h2>Algoritmo <span class="acc">2-aproximado</span></h2>
 <div class="g2">
@@ -595,8 +588,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · 2-Aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 2 · Vertex Cover" data-title="Demo paso a paso: Vertex Cover" data-time="3:15–4:00" data-note="Presionar los botones uno por uno: Inicio -> (B,C) -> (E,F) -> 2-Aprox (4 nodos) -> Óptimo (3 nodos). Resaltar que 4/3 = 1.33 <= 2. Dar pase al Integrante 3.">
-<div class="top"><span>Vertex Cover</span><span class="pill hot">Demo interactiva · Integrante 2</span></div>
+<section class="slide blue" data-block="Vertex Cover" data-title="Demo paso a paso: Vertex Cover" data-time="3:15–4:00">
+<div class="top"><span>Vertex Cover</span><span class="pill hot">Demo interactiva</span></div>
 <div class="body">
 <h2>Ejemplo <span class="acc">paso a paso</span></h2>
 <div class="g2c">
@@ -643,10 +636,10 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · Ejemplo interactivo</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 3 (Slides 07 - 08) ==================== -->
+<!-- ==================== DEMOSTRACIÓN VC (Slides 08 - 09) ==================== -->
 
-<section class="slide cream" data-block="Integrante 3 · Demostración VC" data-title="Demostración Vertex Cover: |C| ≤ 2|C*|" data-time="4:00–5:00" data-note="Explicar la demostración en 3 ideas simples: las aristas elegidas A no comparten nodos -> el óptimo C* necesita al menos 1 nodo por cada arista de A (|C*| >= |A|) -> nosotros metemos 2 por arista (|C| = 2|A| <= 2|C*|).">
-<div class="top"><span>Vertex Cover · Demostración</span><span class="pill">Integrante 3</span></div>
+<section class="slide cream" data-block="Demostración VC" data-title="Demostración Vertex Cover: |C| ≤ 2|C*|" data-time="4:00–5:00">
+<div class="top"><span>Vertex Cover · Demostración</span></div>
 <div class="body">
 <h2>¿Por qué <span class="acc tex-inline" data-tex="|C| \le 2\,|C^*|"><math><mo>|</mo><mi>C</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></math></span>?</h2>
 <div class="formula tex-display" data-tex="|C| = 2k = 2\,|A| \le 2\,|C^*| \quad\Longrightarrow\quad \frac{|C|}{|C^*|} \le 2"><math display="block"><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mn>2</mn><mi>k</mi><mo>=</mo><mn>2</mn><mo>|</mo><mi>A</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo><mo>⟹</mo><mfrac><mrow><mo>|</mo><mi>C</mi><mo>|</mo></mrow><mrow><mo>|</mo><msup><mi>C</mi><mo>*</mo></msup><mo>|</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
@@ -683,8 +676,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · Demostración formal</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 3 · Demostración VC" data-title="Fuerza bruta: Vertex Cover" data-time="5:00–5:50" data-note="Mostrar que para calcular la razón exacta necesitamos el óptimo real en instancias pequeñas, y usar los botones Sig ▶ del código para mostrar cómo prueba subconjuntos hasta hallar {B,C,E}.">
-<div class="top"><span>Vertex Cover · Fuerza Bruta</span><span class="pill">Integrante 3</span></div>
+<section class="slide cream" data-block="Demostración VC" data-title="Fuerza bruta: Vertex Cover" data-time="5:00–5:50">
+<div class="top"><span>Vertex Cover · Fuerza Bruta</span></div>
 <div class="body">
 <h2>Fuerza bruta: <span class="acc">Vertex Cover</span></h2>
 <div class="g2">
@@ -729,10 +722,10 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Vertex Cover · Comparación exacta</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 4 (Slides 10 - 13) ==================== -->
+<!-- ==================== TSP MÉTRICO (Slides 10 - 13) ==================== -->
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Sección: TSP Métrico" data-time="5:50–6:00" data-note="Transición rápida (10 segundos) para anunciar el segundo problema: TSP Métrico, destacando el salto de O(n!) en fuerza bruta a O(V²) usando Prim + preorden.">
-<div class="top"><span>Problema 02 · TSP Métrico</span><span class="pill hot">Integrante 4</span></div>
+<section class="slide blue" data-block="TSP Métrico" data-title="Sección: TSP Métrico" data-time="5:50–6:00">
+<div class="top"><span>Problema 02 · TSP Métrico</span></div>
 <div class="hero">
 <div class="giant sec-title"><span class="giant-left">TSP</span><span class="giant-right">Métrico</span></div>
 <svg class="sculpt" viewBox="0 0 400 400" fill="none" aria-hidden="true">
@@ -758,8 +751,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · Bloque 2</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Problema TSP Métrico" data-time="6:00–6:35" data-note="Presentar el problema del viajante (visitar todas las ciudades y volver al inicio gastando lo mínimo) y explicar la desigualdad triangular con la frase intuitiva: ir directo nunca es más largo que dar un rodeo.">
-<div class="top"><span>TSP Métrico</span><span class="pill">Integrante 4</span></div>
+<section class="slide blue" data-block="TSP Métrico" data-title="Problema TSP Métrico" data-time="6:00–6:35">
+<div class="top"><span>TSP Métrico</span></div>
 <div class="body">
 <h2>Problema <span class="acc">TSP Métrico</span></h2>
 <div class="g2">
@@ -787,8 +780,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · Definición</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Algoritmo 2-aproximado de TSP (MST + Preorden)" data-time="6:30–7:10" data-note="Mostrar las 3 etapas y luego hacer clic en Sig ▶ en el código para recorrer en vivo cómo Prim arma el MST y el preorden construye el tour [1,2,3,4,5].">
-<div class="top"><span>TSP Métrico</span><span class="pill">Integrante 4</span></div>
+<section class="slide blue" data-block="TSP Métrico" data-title="Algoritmo 2-aproximado de TSP (MST + Preorden)" data-time="6:30–7:10">
+<div class="top"><span>TSP Métrico</span></div>
 <div class="body">
 <h2>Algoritmo <span class="acc">MST + Preorden</span></h2>
 <div class="g2">
@@ -838,8 +831,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · 2-Aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue" data-block="Integrante 4 · TSP Métrico" data-title="Demo paso a paso: TSP Métrico" data-time="7:10–7:50" data-note="Hacer clic en los 4 botones: 1) MST (13.3), 2) Ida y vuelta (26.6), 3) Preorden con atajos (21.5), 4) Óptimo (17.3). Señalar cómo el atajo 3->4 ahorra camino. Dar pase al Integrante 5.">
-<div class="top"><span>TSP Métrico</span><span class="pill hot">Demo interactiva · Integrante 4</span></div>
+<section class="slide blue" data-block="TSP Métrico" data-title="Demo paso a paso: TSP Métrico" data-time="7:10–7:50">
+<div class="top"><span>TSP Métrico</span><span class="pill hot">Demo interactiva</span></div>
 <div class="body">
 <h2>Ejemplo <span class="acc">paso a paso</span></h2>
 <div class="g2c">
@@ -898,10 +891,10 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · Ejemplo interactivo</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 5 (Slides 12 - 13) ==================== -->
+<!-- ==================== DEMOSTRACIÓN TSP (Slides 14 - 15) ==================== -->
 
-<section class="slide cream" data-block="Integrante 5 · Demostración TSP" data-title="Demostración TSP: c(H) ≤ 2c(H*)" data-time="7:50–8:50" data-note="Explicar la cadena en 3 frases claras: 1) Quitar una arista al óptimo deja un árbol, así que MST <= óptimo. 2) Ir y volver por el MST cuesta 2*MST. 3) Saltar nodos repetidos con atajos nunca sube el costo por desigualdad triangular.">
-<div class="top"><span>TSP Métrico · Demostración</span><span class="pill">Integrante 5</span></div>
+<section class="slide cream" data-block="Demostración TSP" data-title="Demostración TSP: c(H) ≤ 2c(H*)" data-time="7:50–8:50">
+<div class="top"><span>TSP Métrico · Demostración</span></div>
 <div class="body">
 <h2>¿Por qué <span class="acc tex-inline" data-tex="c(H) \le 2\,c(H^*)"><math><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></math></span>?</h2>
 <div class="formula tex-display" data-tex="c(H) \le c(W) = 2\,c(T) \le 2\,c(H^*) \quad\Longrightarrow\quad \frac{c(H)}{c(H^*)} \le 2"><math display="block"><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>(</mo><mi>W</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>c</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>≤</mo><mn>2</mn><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo><mo>⟹</mo><mfrac><mrow><mi>c</mi><mo>(</mo><mi>H</mi><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><msup><mi>H</mi><mo>*</mo></msup><mo>)</mo></mrow></mfrac><mo>≤</mo><mn>2</mn></math></div>
@@ -938,8 +931,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · Demostración formal</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 5 · Demostración TSP" data-title="Fuerza bruta: TSP Métrico" data-time="8:50–9:40" data-note="Mostrar cómo obtenemos el óptimo exacto del TSP y usar Sig ▶ en el código para recorrer cómo evalúa permutaciones hasta hallar 17.3. Dar pase al Integrante 6.">
-<div class="top"><span>TSP Métrico · Fuerza Bruta</span><span class="pill">Integrante 5</span></div>
+<section class="slide cream" data-block="Demostración TSP" data-title="Fuerza bruta: TSP Métrico" data-time="8:50–9:40">
+<div class="top"><span>TSP Métrico · Fuerza Bruta</span></div>
 <div class="body">
 <h2>Fuerza bruta: <span class="acc">TSP Métrico</span></h2>
 <div class="g2">
@@ -987,10 +980,10 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>TSP Métrico · Comparación exacta</span><span class="counter navhint"></span></div>
 </section>
 
-<!-- ==================== INTEGRANTE 6 (Slides 14 - 16) ==================== -->
+<!-- ==================== RESULTADOS Y CIERRE (Slides 16 - 18) ==================== -->
 
-<section class="slide cream" data-block="Integrante 6 · Resultados y Cierre" data-title="Gráfica 1: Razón obtenida vs n" data-time="9:40–10:30" data-note="Mostrar que probamos 286 instancias reales en Python y en NINGUNA se pasó de la línea roja 2.0. En promedio los resultados son mucho mejores que el peor caso (1.39–1.77 en VC y 1.04–1.19 en TSP).">
-<div class="top"><span>Resultados Experimentales · Gráfica 1</span><span class="pill hot">Integrante 6</span></div>
+<section class="slide cream" data-block="Resultados y Cierre" data-title="Gráfica 1: Razón obtenida vs n" data-time="9:40–10:30">
+<div class="top"><span>Resultados Experimentales · Gráfica 1</span></div>
 <div class="body">
 <h2>Razón obtenida <span class="acc">vs. n</span></h2>
 <div class="chartstage">
@@ -1127,8 +1120,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Resultados · Razón = Aproximación / Óptimo</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide cream" data-block="Integrante 6 · Resultados y Cierre" data-title="Gráfica 2: Tiempo de ejecución vs n" data-time="10:30–11:15" data-note="Señalar lo visual de la gráfica: la fuerza bruta (naranja) se dispara de golpe mientras la 2-aproximación (azul) se queda pegada a 0 ms (decenas de miles de veces más rápida).">
-<div class="top"><span>Resultados Experimentales · Gráfica 2</span><span class="pill hot">Integrante 6</span></div>
+<section class="slide cream" data-block="Resultados y Cierre" data-title="Gráfica 2: Tiempo de ejecución vs n" data-time="10:30–11:15">
+<div class="top"><span>Resultados Experimentales · Gráfica 2</span></div>
 <div class="body">
 <h2>Tiempo de ejecución <span class="acc">vs. n</span></h2>
 <div class="chartstage">
@@ -1261,8 +1254,8 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
 <div class="top bot"><span>Resultados · Fuerza Bruta vs 2-Aproximación</span><span class="counter navhint"></span></div>
 </section>
 
-<section class="slide blue conclusions" data-block="Integrante 6 · Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00" data-note="Resumir las 3 conclusiones y agradecer. Si sobran 20 segundos o el profesor pide ver el programa corriendo, ejecutar python3 demo.py.">
-<div class="top"><span>Cierre</span><span class="badge">Conclusiones · Integrante 6</span></div>
+<section class="slide blue conclusions" data-block="Resultados y Cierre" data-title="Conclusiones" data-time="11:15–12:00">
+<div class="top"><span>Cierre</span><span class="badge">Conclusiones</span></div>
 <div class="body">
 <h2>Resumen y <span class="acc">conclusiones</span></h2>
 <div class="card table-wrap">
@@ -1300,20 +1293,15 @@ th,td{border:1px solid rgba(255,255,255,.26);padding:13px 14px;text-align:center
   </div>
 </div>
 </div>
-<div class="top bot"><span>¡Gracias! · Preguntas (3 min)</span><span class="counter navhint"></span></div>
+<div class="top bot"><span>¡Gracias!</span><span class="counter navhint"></span></div>
 </section>
 
 <div class="bar" id="bar"></div>
 </div>
 
-<div class="notes-drawer" id="notesDrawer">
-  <div class="notes-head"><span id="notesMeta"></span><span>Presiona N para ocultar</span></div>
-  <div id="notesBody"></div>
-</div>
-
 <div class="overview" id="overview">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:12px">
-    <strong style="font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:28px">Índice de diapositivas (18 slides · 6 integrantes)</strong>
+    <strong style="font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:28px">Índice de diapositivas (18 slides)</strong>
     <button class="btn" id="closeOv">Cerrar (G / Esc)</button>
   </div>
   <div class="ov-grid" id="ovGrid"></div>
@@ -1346,9 +1334,6 @@ else window.addEventListener('load', renderMath);
 // ---- Navegación de diapositivas ----
 const slides = Array.from(document.querySelectorAll('.slide'));
 const bar = document.getElementById('bar');
-const notesDrawer = document.getElementById('notesDrawer');
-const notesMeta = document.getElementById('notesMeta');
-const notesBody = document.getElementById('notesBody');
 const overview = document.getElementById('overview');
 const ovGrid = document.getElementById('ovGrid');
 let cur = 0;
@@ -1360,7 +1345,7 @@ slides.forEach((s, idx) => {
   if (c) c.textContent = `${pad(idx + 1)} / ${pad(total)}`;
   const item = document.createElement('div');
   item.className = 'ov-item';
-  item.innerHTML = `<div class="ov-n">${pad(idx + 1)} · ${s.dataset.time || ''}</div><div class="ov-t">${s.dataset.title || ''}</div><div class="ov-b">${s.dataset.block || ''}</div>`;
+  item.innerHTML = `<div class="ov-n">${pad(idx + 1)}</div><div class="ov-t">${s.dataset.title || ''}</div><div class="ov-b">${s.dataset.block || ''}</div>`;
   item.addEventListener('click', () => { show(idx); overview.classList.remove('open'); });
   ovGrid.appendChild(item);
 });
@@ -1369,16 +1354,12 @@ function show(i) {
   cur = Math.max(0, Math.min(total - 1, i));
   slides.forEach((s, k) => s.classList.toggle('active', k === cur));
   bar.style.width = ((cur + 1) / total * 100) + '%';
-  const s = slides[cur];
-  notesMeta.textContent = `Slide ${pad(cur + 1)}/${pad(total)} · ${s.dataset.block || ''} · ${s.dataset.time || ''}`;
-  notesBody.textContent = s.dataset.note || '';
   Array.from(ovGrid.children).forEach((el, k) => el.classList.toggle('cur', k === cur));
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { overview.classList.remove('open'); notesDrawer.classList.remove('open'); return; }
+  if (e.key === 'Escape') { overview.classList.remove('open'); return; }
   if (e.key === 'g' || e.key === 'G') { overview.classList.toggle('open'); return; }
-  if (e.key === 'n' || e.key === 'N') { notesDrawer.classList.toggle('open'); return; }
   if (overview.classList.contains('open')) return;
   if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) show(cur + 1);
   if (['ArrowLeft', 'PageUp'].includes(e.key)) show(cur - 1);
@@ -1396,7 +1377,7 @@ document.querySelectorAll('.counter').forEach(el => el.addEventListener('click',
 }));
 document.addEventListener('click', e => {
   if (overview.classList.contains('open')) return;
-  if (e.target.closest('.btn, .tbtn, .trace-bar, .code-lines, .notes-drawer, .counter')) return;
+  if (e.target.closest('.btn, .tbtn, .trace-bar, .code-lines, .counter')) return;
   show(e.clientX > innerWidth / 2 ? cur + 1 : cur - 1);
 });
 show(0);

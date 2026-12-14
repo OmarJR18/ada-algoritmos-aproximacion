@@ -21,7 +21,7 @@ from vertex_cover import (
 
 
 def main() -> None:
-    print("=== 1. VERTEX COVER (ejemplo de la diapositiva: 6 nodos) ===")
+    print("=== 1. VERTEX COVER ===")
     nombres = ["A", "B", "C", "D", "E", "F"]
     aristas = [(1, 2), (0, 1), (0, 2), (1, 3), (1, 4), (2, 3), (4, 5)]
     c_apx, elegidas = vertex_cover_2approx(6, aristas)
